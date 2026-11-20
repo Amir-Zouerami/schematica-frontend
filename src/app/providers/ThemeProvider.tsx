@@ -1,0 +1,22 @@
+import { ThemeProvider as NextThemesProvider } from 'next-themes';
+import type { ComponentProps, ReactNode } from 'react';
+
+type NextThemeProviderProps = ComponentProps<typeof NextThemesProvider>;
+
+interface ThemeProviderProps extends Pick<NextThemeProviderProps, 'defaultTheme' | 'storageKey'> {
+  children: ReactNode;
+}
+
+export function ThemeProvider({ children, defaultTheme, storageKey }: ThemeProviderProps) {
+  return (
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme={defaultTheme}
+      disableTransitionOnChange
+      enableSystem
+      storageKey={storageKey}
+    >
+      {children}
+    </NextThemesProvider>
+  );
+}

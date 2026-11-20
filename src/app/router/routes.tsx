@@ -1,0 +1,56 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+import { createBrowserRouter } from 'react-router-dom';
+
+import { routePaths } from '@/app/router/routeConfig';
+import { RequireAuth } from '@/app/guards/RequireAuth';
+import { AppShell } from '@/widgets/app-shell/AppShell';
+import { ProjectLayout } from '@/widgets/project-layout/ProjectLayout';
+import { PageLoading } from '@/widgets/app-shell/PageLoading';
+
+const LoginPage = lazy(() => import('@/pages/login/LoginPage'));
+const ProjectsPage = lazy(() => import('@/pages/projects/ProjectsPage'));
+const ProjectDocsPage = lazy(() => import('@/pages/project-docs/ProjectDocsPage'));
+const ProjectEditorPage = lazy(() => import('@/pages/project-editor/ProjectEditorPage'));
+const ProjectImportsPage = lazy(() => import('@/pages/project-imports/ProjectImportsPage'));
+const ProjectExportsPage = lazy(() => import('@/pages/project-exports/ProjectExportsPage'));
+const ProjectSettingsPage = lazy(() => import('@/pages/project-settings/ProjectSettingsPage'));
+const AdminPage = lazy(() => import('@/pages/admin/AdminPage'));
+const NotFoundPage = lazy(() => import('@/pages/not-found/NotFoundPage'));
+
+function withSuspense(element: ReactNode) {
+  return <Suspense fallback={<PageLoading />}>{element}</Suspense>;
+}
+
+export const appRouter = createBrowserRouter([
+  {
+    path: routePaths.login,
+    element: withSuspense(<LoginPage />),
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: routePaths.dashboard, element: withSuspense(<ProjectsPage />) },
+          {
+            path: '/projects/:projectId',
+            element: <ProjectLayout />,
+            children: [
+              { path: 'docs', element: withSuspense(<ProjectDocsPage />) },
+              { path: 'editor', element: withSuspense(<ProjectEditorPage />) },
+              { path: 'imports', element: withSuspense(<ProjectImportsPage />) },
+              { path: 'exports', element: withSuspense(<ProjectExportsPage />) },
+              { path: 'settings', element: withSuspense(<ProjectSettingsPage />) },
+            ],
+          },
+          { path: routePaths.admin, element: withSuspense(<AdminPage />) },
+        ],
+      },
+    ],
+  },
+  {
+    path: '*',
+    element: withSuspense(<NotFoundPage />),
+  },
+]);

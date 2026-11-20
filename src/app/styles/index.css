@@ -1,287 +1,130 @@
-/* Optional Google Font import */
-/* @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap'); */
-
 @import 'tailwindcss';
-@config "../../../tailwind.config.ts";
 
-/* ----------------------------- */
-/*           BASE LAYER          */
-/* ----------------------------- */
+@custom-variant dark (&:is(.dark *));
 
-@layer base {
-	:root {
-		--background: 240 10% 3.9%;
-		--foreground: 0 0% 98%;
-
-		--card: 240 10% 3.9%;
-		--card-foreground: 0 0% 98%;
-
-		--popover: 240 10% 3.9%;
-		--popover-foreground: 0 0% 98%;
-
-		--primary: 0 0% 98%;
-		--primary-foreground: 240 5.9% 10%;
-
-		--secondary: 240 3.7% 15.9%;
-		--secondary-foreground: 0 0% 98%;
-
-		--muted: 240 3.7% 15.9%;
-		--muted-foreground: 240 5% 64.9%;
-
-		--accent: 240 3.7% 15.9%;
-		--accent-foreground: 0 0% 98%;
-
-		--destructive: 0 62.8% 30.6%;
-		--destructive-foreground: 0 0% 98%;
-
-		--border: 240 3.7% 15.9%;
-		--input: 240 3.7% 15.9%;
-		--ring: 240 4.9% 83.9%;
-
-		--radius: 0.5rem;
-
-		--sidebar-background: 240 10% 3.9%;
-		--sidebar-foreground: 0 0% 98%;
-		--sidebar-primary: 217.2 91.2% 59.8%;
-		--sidebar-primary-foreground: 0 0% 100%;
-		--sidebar-accent: 240 3.7% 15.9%;
-		--sidebar-accent-foreground: 0 0% 98%;
-		--sidebar-border: 240 3.7% 15.9%;
-		--sidebar-ring: 217.2 91.2% 59.8%;
-	}
+:root {
+  color-scheme: light;
+  --background: oklch(0.985 0.004 260);
+  --foreground: oklch(0.18 0.02 260);
+  --card: oklch(0.997 0.003 260);
+  --card-foreground: oklch(0.18 0.02 260);
+  --popover: oklch(0.997 0.003 260);
+  --popover-foreground: oklch(0.18 0.02 260);
+  --primary: oklch(0.62 0.18 285);
+  --primary-foreground: oklch(0.99 0.004 260);
+  --secondary: oklch(0.94 0.012 260);
+  --secondary-foreground: oklch(0.24 0.025 260);
+  --muted: oklch(0.93 0.012 260);
+  --muted-foreground: oklch(0.49 0.035 260);
+  --accent: oklch(0.94 0.035 285);
+  --accent-foreground: oklch(0.25 0.045 285);
+  --destructive: oklch(0.61 0.22 25);
+  --destructive-foreground: oklch(0.99 0.004 260);
+  --border: oklch(0.88 0.012 260);
+  --input: oklch(0.88 0.012 260);
+  --ring: oklch(0.62 0.18 285);
+  --radius: 1rem;
+  --luma-glow-a: oklch(0.72 0.18 285 / 0.24);
+  --luma-glow-b: oklch(0.72 0.15 190 / 0.16);
+  --surface-elevated: oklch(1 0 0 / 0.78);
+  --surface-subtle: oklch(0.96 0.008 260 / 0.72);
 }
 
-@layer base {
-	/* ----------------------------- */
-	/*           FONTS               */
-	/* ----------------------------- */
-
-	@font-face {
-		font-family: 'JetBrains Mono';
-		src: url('/fonts/JetBrainsMonoNLNerdFont-Thin.ttf') format('truetype');
-		font-weight: 300;
-		font-style: normal;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: 'JetBrains Mono';
-		src: url('/fonts/JetBrainsMonoNerdFontMono-Regular.ttf') format('truetype');
-		font-weight: 500;
-		font-style: normal;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: 'JetBrains Mono';
-		src: url('/fonts/JetBrainsMonoNerdFont-SemiBold.ttf') format('truetype');
-		font-weight: 600;
-		font-style: normal;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: 'JetBrains Mono';
-		src: url('/fonts/JetBrainsMonoNerdFontMono-Bold.ttf') format('truetype');
-		font-weight: 700;
-		font-style: normal;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: 'JetBrains Mono';
-		src: url('/fonts/JetBrainsMonoNerdFont-ExtraBold.ttf') format('truetype');
-		font-weight: 800;
-		font-style: normal;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: 'NotoSans Arabic';
-		src: url('/fonts/NotoSansArabic-Regular.ttf') format('truetype');
-		font-weight: 500;
-		font-style: normal;
-		font-display: swap;
-		unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-	}
-
-	/* ----------------------------- */
-	/*          BASE RULES           */
-	/* ----------------------------- */
-
-	* {
-		@apply border-border selection:bg-white/10 selection:text-white;
-	}
-
-	*::selection {
-		background-color: #ff1164;
-		color: white;
-	}
-
-	*::-moz-selection {
-		background-color: #ff1164;
-		color: white;
-	}
-
-	body {
-		@apply bg-background text-foreground antialiased;
-		font-feature-settings: 'ss01', 'ss02', 'cv01', 'cv02', 'cv03';
-		scroll-behavior: smooth;
-		font-family:
-			ui-sans-serif,
-			system-ui,
-			sans-serif,
-			'NotoSans Arabic',
-			'Apple Color Emoji',
-			'Segoe UI Emoji',
-			Segoe UI Symbol,
-			'Noto Color Emoji';
-	}
-
-	code,
-	pre {
-		font-family: 'JetBrains Mono', monospace;
-	}
-
-	.prose a {
-		@apply text-blue-500 hover:text-blue-600 hover:underline transition-colors;
-	}
-
-	.auto-scroll-container {
-		transition: max-height 0.3s ease-in-out;
-		overflow: hidden;
-	}
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.12 0.018 260);
+  --foreground: oklch(0.96 0.006 260);
+  --card: oklch(0.16 0.022 260);
+  --card-foreground: oklch(0.96 0.006 260);
+  --popover: oklch(0.15 0.022 260);
+  --popover-foreground: oklch(0.96 0.006 260);
+  --primary: oklch(0.72 0.18 285);
+  --primary-foreground: oklch(0.14 0.018 260);
+  --secondary: oklch(0.21 0.026 260);
+  --secondary-foreground: oklch(0.94 0.008 260);
+  --muted: oklch(0.22 0.024 260);
+  --muted-foreground: oklch(0.72 0.032 260);
+  --accent: oklch(0.25 0.055 285);
+  --accent-foreground: oklch(0.94 0.008 260);
+  --destructive: oklch(0.66 0.22 25);
+  --destructive-foreground: oklch(0.98 0.004 260);
+  --border: oklch(0.28 0.026 260);
+  --input: oklch(0.28 0.026 260);
+  --ring: oklch(0.72 0.18 285);
+  --luma-glow-a: oklch(0.67 0.2 285 / 0.24);
+  --luma-glow-b: oklch(0.72 0.16 190 / 0.14);
+  --surface-elevated: oklch(0.17 0.025 260 / 0.78);
+  --surface-subtle: oklch(0.19 0.024 260 / 0.68);
 }
 
-/* ----------------------------- */
-/*        COMPONENTS LAYER       */
-/* ----------------------------- */
-
-@layer components {
-	.glass-card {
-		@apply bg-secondary/30 backdrop-blur-sm border border-border rounded-lg shadow-lg;
-	}
-
-	/* Gradient utilities */
-	.text-gradient {
-		@apply bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-green {
-		@apply bg-gradient-to-r from-emerald-400 to-teal-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-blue {
-		@apply bg-gradient-to-r from-sky-400 to-blue-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-orange {
-		@apply bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-red {
-		@apply bg-gradient-to-r from-red-400 to-rose-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-gold {
-		@apply bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-cool-blue {
-		@apply bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-sunset {
-		@apply bg-gradient-to-r from-amber-500 via-orange-600 to-red-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-pink-sunset {
-		@apply bg-gradient-to-r from-pink-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-emerald-ocean {
-		@apply bg-gradient-to-r from-teal-400 via-cyan-500 to-blue-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-royal {
-		@apply bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-fiery {
-		@apply bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-mint {
-		@apply bg-gradient-to-r from-green-300 via-teal-400 to-cyan-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-cotton-candy {
-		@apply bg-gradient-to-r from-pink-300 via-purple-200 to-indigo-600 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-earthy {
-		@apply bg-gradient-to-r from-amber-600 via-orange-500 to-yellow-400 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-space {
-		@apply bg-gradient-to-r from-indigo-600 via-purple-700 to-pink-700 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-tropical {
-		@apply bg-gradient-to-r from-green-400 via-cyan-500 to-blue-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-neon {
-		@apply bg-gradient-to-r from-green-400 via-cyan-400 to-purple-500 bg-clip-text text-transparent;
-	}
-
-	.text-gradient-warm-sunset {
-		@apply bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent;
-	}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.35rem);
 }
 
-/* ----------------------------- */
-/*        MISC ELEMENTS          */
-/* ----------------------------- */
-
-@keyframes scrollIntoView {
-	to {
-		scroll-margin-top: 20px;
-	}
-}
-
-.collapsible-content {
-	transition: height 300ms ease;
-}
-
-/* Scrollbar styling */
-::-webkit-scrollbar {
-	width: 8px;
-	height: 8px;
-}
-
-::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-	background: hsl(var(--muted-foreground) / 0.3);
-	border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-	background: hsl(var(--muted-foreground) / 0.5);
+* {
+  border-color: var(--border);
 }
 
 html {
-	scrollbar-width: thin;
-	scrollbar-color: hsl(var(--primary)) hsl(var(--muted));
-	scroll-behavior: smooth;
+  min-height: 100%;
+  background: var(--background);
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, var(--luma-glow-a), transparent 34rem),
+    radial-gradient(circle at 82% 12%, var(--luma-glow-b), transparent 30rem), var(--background);
+  color: var(--foreground);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+::selection {
+  background: oklch(0.72 0.18 285 / 0.28);
 }
 
 input,
 textarea,
-.input,
 [contenteditable],
 p,
 span,
@@ -294,12 +137,19 @@ h5,
 h6,
 td,
 th,
-li,
-ul,
-ol {
-	unicode-bidi: plaintext;
+li {
+  unicode-bidi: plaintext;
 }
 
-.prose {
-	text-align: start;
+.luma-panel {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 80px oklch(0 0 0 / 0.18);
+  backdrop-filter: blur(24px);
+}
+
+.luma-subtle-panel {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
 }
