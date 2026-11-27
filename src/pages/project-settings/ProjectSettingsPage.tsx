@@ -35,9 +35,10 @@ function ProjectSettingsPage() {
   const remove = useMutation({
     mutationFn: () => deleteProject(projectId),
     onSuccess: async () => {
+      // Leave first, so nothing on screen refetches the project that no longer exists.
+      await navigate('/', { replace: true });
+      queryClient.removeQueries({ queryKey: projectKeys.detail(projectId) });
       await queryClient.invalidateQueries({ queryKey: projectKeys.all });
-      await queryClient.invalidateQueries({ queryKey: projectKeys.dashboard });
-      void navigate('/', { replace: true });
     },
   });
 

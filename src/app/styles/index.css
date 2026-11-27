@@ -83,8 +83,10 @@
   --radius-xl: calc(var(--radius) + 0.35rem);
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 html {
@@ -141,15 +143,17 @@ li {
   unicode-bidi: plaintext;
 }
 
-.luma-panel {
-  background: var(--surface-elevated);
-  border: 1px solid var(--border);
-  box-shadow: 0 20px 80px oklch(0 0 0 / 0.18);
-  backdrop-filter: blur(24px);
-}
+@layer components {
+  .luma-panel {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 80px oklch(0 0 0 / 0.18);
+    backdrop-filter: blur(24px);
+  }
 
-.luma-subtle-panel {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(18px);
+  .luma-subtle-panel {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+  }
 }

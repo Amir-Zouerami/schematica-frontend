@@ -37,10 +37,9 @@ export function DetailsPanel({ projectId, etag, onSaved }: DetailsPanelProps) {
   const { title, version, description } = info.data.info;
   return (
     <DetailsForm
-      key={info.data.etag}
       projectId={projectId}
       etag={etag}
-      initial={{ title, version, description: description ?? '' }}
+      latest={{ title, version, description: description ?? '' }}
       onSaved={onSaved}
     />
   );
@@ -49,10 +48,15 @@ export function DetailsPanel({ projectId, etag, onSaved }: DetailsPanelProps) {
 function DetailsForm({
   projectId,
   etag,
-  initial,
+  latest,
   onSaved,
-}: DetailsPanelProps & { initial: InfoInput }) {
-  const form = useForm<InfoInput>({ resolver: zodResolver(schema), defaultValues: initial });
+}: DetailsPanelProps & { latest: InfoInput }) {
+  // Follows the server, but never overwrites a field the user has edited.
+  const form = useForm<InfoInput>({
+    resolver: zodResolver(schema),
+    values: latest,
+    resetOptions: { keepDirtyValues: true },
+  });
   const save = useMutation({
     mutationFn: (input: InfoInput) => updateInfo(projectId, etag, input),
     onSuccess: onSaved,
@@ -86,7 +90,13 @@ function DetailsForm({
       <Field id="info-description" label="Description" hint="Markdown is supported.">
         <Textarea id="info-description" dir="auto" rows={6} {...form.register('description')} />
       </Field>
-      <WriteError error={save.error} />
+      <WriteError
+        error={save.error}
+        onLoadLatest={() => {
+          form.reset(latest, { keepDirtyValues: false });
+          save.reset();
+        }}
+      />
       {save.isSuccess ? <Alert tone="success">Saved as a new revision.</Alert> : null}
       <Button type="submit" disabled={save.isPending}>
         {save.isPending ? 'Saving…' : 'Save details'}

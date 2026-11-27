@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { docsKeys, getOperationDetail } from '@/features/docs/api/docsApi';
+import { parseSchema, typeLabel } from '@/features/docs/model/schema';
+import { ContentView } from '@/features/docs/ui/ContentView';
 import { MethodBadge } from '@/features/docs/ui/MethodBadge';
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';
@@ -65,6 +67,7 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
                 <tr>
                   <th className="px-3 py-2">Name</th>
                   <th className="px-3 py-2">In</th>
+                  <th className="px-3 py-2">Type</th>
                   <th className="px-3 py-2">Description</th>
                 </tr>
               </thead>
@@ -76,6 +79,9 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
                       {parameter.required ? <span className="ml-1 text-destructive">*</span> : null}
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">{parameter.location}</td>
+                    <td className="px-3 py-2 font-mono text-xs">
+                      {typeLabel(parseSchema(parameter.schema))}
+                    </td>
                     <td className="px-3 py-2" dir="auto">
                       {parameter.description ?? '—'}
                     </td>
@@ -96,13 +102,7 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
           {detail.requestBody.description !== null ? (
             <p className="text-sm text-muted-foreground">{detail.requestBody.description}</p>
           ) : null}
-          <div className="flex flex-wrap gap-1.5">
-            {detail.requestBody.mediaTypes.map((mediaType) => (
-              <Badge key={mediaType} variant="outline" className="font-mono">
-                {mediaType}
-              </Badge>
-            ))}
-          </div>
+          <ContentView projectId={projectId} holder={detail.requestBody.rawRequestBody} />
         </section>
       ) : null}
 
@@ -119,20 +119,14 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
                   {response.description ?? 'No description.'}
                 </span>
               </div>
-              {response.mediaTypes.length > 0 ? (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {response.mediaTypes.map((mediaType) => (
-                    <Badge key={mediaType} variant="outline" className="font-mono">
-                      {mediaType}
-                    </Badge>
-                  ))}
-                </div>
-              ) : null}
-              {response.exampleNames.length > 0 ? (
+              {response.headerNames.length > 0 ? (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Examples: {response.exampleNames.join(', ')}
+                  Headers: {response.headerNames.join(', ')}
                 </p>
               ) : null}
+              <div className="mt-2 space-y-2 empty:hidden">
+                <ContentView projectId={projectId} holder={response.rawResponse} />
+              </div>
             </li>
           ))}
         </ul>

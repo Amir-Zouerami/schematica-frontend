@@ -9,7 +9,11 @@ const membershipSchema = z.object({
   role: projectRoleSchema,
   createdAt: z.string(),
 });
-const membershipListSchema = z.object({ items: z.array(membershipSchema) });
+const memberSchema = membershipSchema.extend({
+  displayName: z.string().nullable(),
+  email: z.string().nullable(),
+});
+const memberListSchema = z.object({ items: z.array(memberSchema) });
 
 const invitationSchema = z.object({
   id: z.string(),
@@ -28,7 +32,7 @@ export const memberKeys = {
 
 export async function listMembers(projectId: string, signal?: AbortSignal) {
   return (
-    await requestValidated(`/projects/${projectId}/memberships`, membershipListSchema, { signal })
+    await requestValidated(`/projects/${projectId}/memberships`, memberListSchema, { signal })
   ).data.items;
 }
 

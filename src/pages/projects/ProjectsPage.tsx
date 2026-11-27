@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { projectRoute } from '@/app/router/routeConfig';
+import { PendingInvitations } from '@/features/invitations/ui/PendingInvitations';
 import { listProjects, projectKeys } from '@/features/projects/api/projectApi';
 import { CreateProjectDialog } from '@/features/projects/ui/CreateProjectDialog';
 import { describeError } from '@/shared/api/errors';
@@ -33,6 +34,8 @@ function ProjectsPage() {
         </div>
         <CreateProjectDialog />
       </header>
+
+      <PendingInvitations />
 
       {projects.isError ? <Alert tone="danger">{describeError(projects.error)}</Alert> : null}
 
@@ -65,10 +68,12 @@ function ProjectsPage() {
                   <Card className="luma-subtle-panel h-full transition-colors hover:border-primary/60">
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2">
-                        <CardTitle className="line-clamp-1">{project.name}</CardTitle>
+                        <CardTitle className="line-clamp-1" dir="auto">
+                          {project.name}
+                        </CardTitle>
                         <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
                       </div>
-                      <CardDescription className="line-clamp-2 min-h-10">
+                      <CardDescription className="line-clamp-2 min-h-10" dir="auto">
                         {project.description ?? 'No description.'}
                       </CardDescription>
                       <div className="flex items-center gap-2 pt-2 text-xs text-muted-foreground">

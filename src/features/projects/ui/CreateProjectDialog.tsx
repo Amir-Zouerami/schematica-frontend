@@ -26,7 +26,6 @@ export function CreateProjectDialog() {
     mutationFn: createProject,
     onSuccess: async (project) => {
       await queryClient.invalidateQueries({ queryKey: projectKeys.all });
-      await queryClient.invalidateQueries({ queryKey: projectKeys.dashboard });
       setOpen(false);
       void navigate(projectRoute(project.id, 'imports'));
     },

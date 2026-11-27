@@ -6,22 +6,27 @@ The old frontend is a reference for user-visible capability, not the contract fo
 
 Done and covered by a browser run against the real API:
 
-- Sign in, register, sign out, session restore and expiry.
-- Project dashboard, create, update, delete.
-- Documentation viewer: search, tag navigation, parameters, request bodies, responses (including `$ref` into `components`).
+- Sign in, register, sign out, session restore and expiry, change password.
+- Project list, create, update, delete.
+- Documentation viewer: search, tag navigation, parameters, request bodies, responses, schema fields (following `$ref` on demand) and examples.
 - Import: file or paste, preview, findings report, diff summary, apply with the correct revision, history. cURL, Postman and Insomnia are importable as formats.
 - Export: all four formats, download, history and re-download.
 - Editor: document details, operation summary/description/tags/deprecation, quality report, revision history and restore.
-- Project settings: validation policy, members and roles, invitations.
+- Project settings: validation policy, members and roles, sending and accepting invitations.
 - Admin: users, integrity check, backups, session cleanup.
 - Mixed Persian/English text (`dir="auto"` on user content).
 
 Still to build on top of the existing API:
 
-- Editor surfaces for request bodies, responses and examples, component schemas, paths and webhooks, servers, tags and security.
+- Creating, moving and deleting operations and paths.
+- Editor surfaces for parameters, request bodies, responses and examples, component schemas, webhooks, servers, tags and security.
+- Raw OpenAPI document editing (the old app had a code editor).
+- Per-operation notes and discussion (comments).
 - Environment management screens.
-- Comments, activity feed, notifications, presence and edit locks.
+- Activity feed, notifications, presence and edit locks.
 - Mock server controls.
+- Profile editing, active sessions and personal API tokens.
+- Team management, if teams are wanted: the old app had it and the API has no equivalent.
 - Admin restore and compaction controls.
 
 ## Must preserve or improve

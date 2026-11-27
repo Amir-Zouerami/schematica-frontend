@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { docsKeys } from '@/features/docs/api/docsApi';
 import { editorKeys, getActiveDocument } from '@/features/editor/api/editorApi';
+import { invalidateDocument } from '@/features/editor/api/invalidateDocument';
 
 /**
  * The document being edited, with the ETag every write must carry. After a write the whole project
@@ -14,13 +14,5 @@ export function useActiveDocument(projectId: string) {
     queryFn: ({ signal }) => getActiveDocument(projectId, signal),
   });
 
-  async function refresh() {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['editor', projectId] }),
-      queryClient.invalidateQueries({ queryKey: ['docs', projectId] }),
-      queryClient.invalidateQueries({ queryKey: docsKeys.overview(projectId) }),
-    ]);
-  }
-
-  return { document, refresh };
+  return { document, refresh: () => invalidateDocument(queryClient, projectId) };
 }

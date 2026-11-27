@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { projectRoute } from '@/app/router/routeConfig';
-import { docsKeys } from '@/features/docs/api/docsApi';
+import { invalidateDocument } from '@/features/editor/api/invalidateDocument';
 import {
   applyImport,
   importKeys,
@@ -69,7 +69,7 @@ export function ImportWorkflow({ projectId }: ImportWorkflowProps) {
         deleteMissing: false,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: docsKeys.overview(projectId) });
+      await invalidateDocument(queryClient, projectId);
       await queryClient.invalidateQueries({ queryKey: importKeys.history(projectId) });
     },
   });
@@ -103,7 +103,11 @@ export function ImportWorkflow({ projectId }: ImportWorkflowProps) {
                 value={format}
                 onChange={(event) => {
                   const next = importFormatSchema.safeParse(event.target.value);
-                  if (next.success) setFormat(next.data);
+                  if (!next.success) return;
+                  setFormat(next.data);
+                  // A preview belongs to the format it was parsed with.
+                  preview.reset();
+                  apply.reset();
                 }}
               >
                 {importFormats.map((value) => (

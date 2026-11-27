@@ -1,6 +1,5 @@
 import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 import {
-  dashboardSummarySchema,
   projectListSchema,
   projectSchema,
   type LintPolicy,
@@ -16,7 +15,6 @@ export const projectKeys = {
   all: ['projects'] as const,
   list: (page: number) => ['projects', 'list', page] as const,
   detail: (projectId: string) => ['projects', 'detail', projectId] as const,
-  dashboard: ['dashboard'] as const,
 };
 
 export async function listProjects(page: number, signal?: AbortSignal) {
@@ -30,10 +28,6 @@ export async function listProjects(page: number, signal?: AbortSignal) {
 
 export async function getProject(projectId: string, signal?: AbortSignal) {
   return (await requestValidated(`/projects/${projectId}`, projectSchema, { signal })).data;
-}
-
-export async function getDashboard(signal?: AbortSignal) {
-  return (await requestValidated('/dashboard/summary', dashboardSummarySchema, { signal })).data;
 }
 
 export async function createProject(input: ProjectInput) {

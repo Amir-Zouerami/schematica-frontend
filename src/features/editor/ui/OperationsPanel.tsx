@@ -137,14 +137,17 @@ function OperationForm({
   detail,
   onSaved,
 }: OperationsPanelProps & { selection: Selection; detail: OperationDetail }) {
+  const latest: FormValues = {
+    summary: detail.summary ?? '',
+    description: detail.description ?? '',
+    tags: detail.tags.join(', '),
+    deprecated: detail.deprecated,
+  };
+  // Follows the server, but never overwrites a field the user has edited.
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      summary: detail.summary ?? '',
-      description: detail.description ?? '',
-      tags: detail.tags.join(', '),
-      deprecated: detail.deprecated,
-    },
+    values: latest,
+    resetOptions: { keepDirtyValues: true },
   });
   const save = useMutation({
     mutationFn: (values: FormValues) =>
@@ -192,7 +195,13 @@ function OperationForm({
         <input type="checkbox" {...form.register('deprecated')} />
         Mark as deprecated
       </label>
-      <WriteError error={save.error} />
+      <WriteError
+        error={save.error}
+        onLoadLatest={() => {
+          form.reset(latest, { keepDirtyValues: false });
+          save.reset();
+        }}
+      />
       {save.isSuccess ? <Alert tone="success">Saved as a new revision.</Alert> : null}
       <Button type="submit" disabled={save.isPending}>
         {save.isPending ? 'Saving…' : 'Save operation'}

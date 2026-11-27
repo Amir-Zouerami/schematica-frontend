@@ -1,4 +1,4 @@
-import { requestValidated } from '@/shared/api/apiClient';
+import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 import { tokenResponseSchema, userSchema } from '@/features/auth/api/authSchemas';
 
 export interface LoginInput {
@@ -30,4 +30,14 @@ export async function register(input: RegisterInput) {
 
 export async function getCurrentUser(signal?: AbortSignal) {
   return (await requestValidated('/auth/me', userSchema, { signal })).data;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+/** The server revokes every session and API token of the account, including this one. */
+export async function changePassword(input: ChangePasswordInput): Promise<void> {
+  await apiRequest('/auth/password', { method: 'PATCH', body: { ...input } });
 }

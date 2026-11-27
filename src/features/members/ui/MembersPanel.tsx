@@ -119,33 +119,41 @@ export function MembersPanel({ projectId }: { projectId: string }) {
         {failure !== undefined ? <Alert tone="danger">{describeError(failure)}</Alert> : null}
 
         <ul className="divide-y text-sm">
-          {members.data?.map((member) => (
-            <li
-              key={member.userId}
-              className="flex flex-wrap items-center justify-between gap-2 py-2"
-            >
-              <span className="min-w-0 truncate font-mono text-xs">
-                {member.userId}
-                {member.userId === currentUserId ? <Badge className="ml-2">you</Badge> : null}
-              </span>
-              <div className="flex items-center gap-2">
-                <RoleSelect
-                  label={`Role for ${member.userId}`}
-                  value={member.role}
-                  onChange={(role) => changeRole.mutate({ userId: member.userId, role })}
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove ${member.userId}`}
-                  disabled={remove.isPending}
-                  onClick={() => remove.mutate(member.userId)}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            </li>
-          ))}
+          {members.data?.map((member) => {
+            const name = member.displayName ?? member.userId;
+            return (
+              <li
+                key={member.userId}
+                className="flex flex-wrap items-center justify-between gap-2 py-2"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium">
+                    <bdi>{name}</bdi>
+                    {member.userId === currentUserId ? <Badge className="ml-2">you</Badge> : null}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {member.email ?? 'No account on this server'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <RoleSelect
+                    label={`Role for ${name}`}
+                    value={member.role}
+                    onChange={(role) => changeRole.mutate({ userId: member.userId, role })}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove ${name}`}
+                    disabled={remove.isPending}
+                    onClick={() => remove.mutate(member.userId)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
 
         <section className="space-y-3">

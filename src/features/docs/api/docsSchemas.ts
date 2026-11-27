@@ -38,18 +38,25 @@ export const operationDetailSchema = operationSummarySchema.extend({
       location: z.string(),
       required: z.boolean(),
       description: optionalText,
+      schema: z.unknown(),
     }),
   ),
   requestBody: z
-    .object({ required: z.boolean(), description: optionalText, mediaTypes: z.array(z.string()) })
+    .object({
+      required: z.boolean(),
+      description: optionalText,
+      rawRequestBody: z.unknown(),
+    })
     .nullable(),
   responses: z.array(
     z.object({
       statusCode: z.string(),
       description: optionalText,
-      mediaTypes: z.array(z.string()),
-      exampleNames: z.array(z.string()),
+      headerNames: z.array(z.string()),
+      rawResponse: z.unknown(),
     }),
   ),
 });
 export type OperationDetail = z.infer<typeof operationDetailSchema>;
+
+export const componentDetailSchema = z.object({ rawComponent: z.unknown() });

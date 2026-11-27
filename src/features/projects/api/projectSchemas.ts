@@ -27,21 +27,3 @@ export const projectListSchema = z.object({
 
 export const projectRoleSchema = z.enum(['owner', 'editor', 'viewer']);
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
-
-export const dashboardSummarySchema = z.object({
-  user: z.object({ id: z.string(), displayName: z.string() }),
-  projectCount: z.number(),
-  pendingInvitationCount: z.number(),
-  unreadNotificationCount: z.number(),
-  recentProjects: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      description: z.string().nullable(),
-      role: projectRoleSchema,
-      unreadNotificationCount: z.number(),
-      updatedAt: z.string(),
-    }),
-  ),
-});
-export type DashboardSummary = z.infer<typeof dashboardSummarySchema>;

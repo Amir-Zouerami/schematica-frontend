@@ -20,7 +20,7 @@ const signInSchema = z.object({
 const registerSchema = z.object({
   displayName: z.string().trim().min(1, 'Enter your name.').max(120),
   email: z.string().trim().email('Enter a valid email address.'),
-  password: z.string().min(8, 'Use at least 8 characters.'),
+  password: z.string().min(10, 'Use at least 10 characters.'),
 });
 
 type SignInValues = z.infer<typeof signInSchema>;
@@ -107,6 +107,7 @@ function RegisterForm({ onAuthenticated }: AuthFormProps) {
       <Field id="displayName" label="Name" error={errors.displayName?.message}>
         <Input
           id="displayName"
+          dir="auto"
           autoComplete="name"
           aria-invalid={errors.displayName !== undefined}
           {...form.register('displayName')}
@@ -125,7 +126,7 @@ function RegisterForm({ onAuthenticated }: AuthFormProps) {
         id="password"
         label="Password"
         error={errors.password?.message}
-        hint="At least 8 characters."
+        hint="At least 10 characters."
       >
         <Input
           id="password"

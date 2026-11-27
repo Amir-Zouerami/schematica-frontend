@@ -35,9 +35,13 @@ export function ProjectLayout() {
           <Skeleton className="h-9 w-64" />
         ) : (
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{project.data.name}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight" dir="auto">
+              {project.data.name}
+            </h1>
             {project.data.description !== null ? (
-              <p className="text-sm text-muted-foreground">{project.data.description}</p>
+              <p className="text-sm text-muted-foreground" dir="auto">
+                {project.data.description}
+              </p>
             ) : null}
           </div>
         )}

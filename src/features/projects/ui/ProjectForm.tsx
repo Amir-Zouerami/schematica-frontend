@@ -52,12 +52,13 @@ export function ProjectForm({ project, submitLabel, pending, error, onSubmit }: 
       <Field id="project-name" label="Name" error={errors.name?.message}>
         <Input
           id="project-name"
+          dir="auto"
           aria-invalid={errors.name !== undefined}
           {...form.register('name')}
         />
       </Field>
       <Field id="project-description" label="Description" error={errors.description?.message}>
-        <Textarea id="project-description" rows={3} {...form.register('description')} />
+        <Textarea id="project-description" dir="auto" rows={3} {...form.register('description')} />
       </Field>
       <Field id="project-lint" label="Validation of imported files" hint={selected?.description}>
         <Select id="project-lint" {...form.register('lintPolicy')}>
