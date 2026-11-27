@@ -1,12 +1,13 @@
 import { Copy, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+
+import type { ApiRequest } from '@/entities/api-document/model/types';
 
 import { curlSnippet, outgoing } from '@/entities/api-document/model/snippets';
-import type { ApiRequest } from '@/entities/api-document/model/types';
 import { PathText } from '@/shared/ui/porcelain/PathText';
 import { copyText } from '@/shared/ui/porcelain/toast';
 import { Description } from '@/widgets/request-panel/Description';
-import { RequestTab, type CopyFormat } from '@/widgets/request-panel/RequestTab';
+import { type CopyFormat, RequestTab } from '@/widgets/request-panel/RequestTab';
 import { ResponseTab } from '@/widgets/request-panel/ResponseTab';
 
 type Tab = 'request' | 'response' | 'notes' | 'history';

@@ -4,6 +4,7 @@ import type {
   RequestDraft,
   ShapeField,
 } from '@/entities/api-document/draft/types';
+
 import { readExample } from '@/entities/api-document/draft/writeOperation';
 import { requestKey } from '@/entities/api-document/model/readDocument';
 

@@ -1,15 +1,16 @@
-import { shapeSchema } from '@/entities/api-document/draft/shape';
-import { isJsonType, rawOperationOf } from '@/entities/api-document/draft/readDraft';
 import type {
   BodyDraft,
   ParameterDraft,
   RequestDraft,
   ResponseDraft,
 } from '@/entities/api-document/draft/types';
+
+import { isJsonType, rawOperationOf } from '@/entities/api-document/draft/readDraft';
+import { shapeSchema } from '@/entities/api-document/draft/shape';
 import { asArray, asObject, asString } from '@/entities/api-document/model/json';
+import { statusTexts } from '@/entities/api-document/model/labels';
 import { statusExtension, variantsExtension } from '@/entities/api-document/model/readDocument';
 import { dereference } from '@/entities/api-document/model/refs';
-import { statusTexts } from '@/entities/api-document/model/labels';
 import { isJsonValue, type JsonObject, type JsonValue } from '@/shared/types/json';
 
 /** Compares drafts while ignoring the ids and bookkeeping that never reach the document. */

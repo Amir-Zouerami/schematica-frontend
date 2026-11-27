@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
+import perfectionist from 'eslint-plugin-perfectionist';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
@@ -59,5 +60,16 @@ export default tseslint.config(
   {
     files: ['*.config.{js,ts,mjs}'],
     ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    // Every import and export is kept in one predictable order; `eslint --fix` applies it.
+    files: ['**/*.{ts,tsx,js,mjs,cjs}'],
+    plugins: { perfectionist },
+    rules: {
+      'perfectionist/sort-imports': ['error', { type: 'natural', internalPattern: ['^@/'] }],
+      'perfectionist/sort-named-imports': ['error', { type: 'natural' }],
+      'perfectionist/sort-exports': ['error', { type: 'natural' }],
+      'perfectionist/sort-named-exports': ['error', { type: 'natural' }],
+    },
   },
 );

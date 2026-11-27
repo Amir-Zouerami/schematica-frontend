@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import { findingSchema } from '@/features/imports/api/importSchemas';
+import { lintPolicySchema } from '@/features/projects/api/projectSchemas';
 import { requestValidated } from '@/shared/api/apiClient';
 import { mutateWithEtag } from '@/shared/api/etagClient';
-import { lintPolicySchema } from '@/features/projects/api/projectSchemas';
 
 const activeDocumentSchema = z.object({
   revision: z.number(),

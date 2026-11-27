@@ -1,5 +1,5 @@
-import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 import { tokenResponseSchema, userSchema } from '@/features/auth/api/authSchemas';
+import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 
 export interface LoginInput {
   email: string;

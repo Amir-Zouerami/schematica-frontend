@@ -13,10 +13,12 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
+import type { ApiRequest } from '@/entities/api-document/model/types';
+
 import { projectRoute } from '@/app/router/routeConfig';
 import { documentQuery } from '@/entities/api-document/api/documentApi';
+import { statusLabels } from '@/entities/api-document/model/labels';
 import { groupByTag } from '@/entities/api-document/model/readDocument';
-import type { ApiRequest } from '@/entities/api-document/model/types';
 import { usePermissions } from '@/entities/project/usePermissions';
 import { activityQuery } from '@/features/activity/activityApi';
 import { ChangelogList } from '@/features/activity/ChangelogList';
@@ -25,11 +27,10 @@ import { useLocks } from '@/features/collaboration/locks';
 import { notesQuery } from '@/features/notes/notesApi';
 import { NotesTab } from '@/features/notes/NotesTab';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
-import { statusLabels } from '@/entities/api-document/model/labels';
-import { StatusControl } from '@/features/request-editor/ui/StatusControl';
+import { getProject, projectKeys } from '@/features/projects/api/projectApi';
 import { DeleteRequestDialog } from '@/features/request-editor/ui/DeleteRequestDialog';
 import { EditorDialog } from '@/features/request-editor/ui/EditorDialog';
-import { getProject, projectKeys } from '@/features/projects/api/projectApi';
+import { StatusControl } from '@/features/request-editor/ui/StatusControl';
 import { useSplit } from '@/pages/requests/useSplit';
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';

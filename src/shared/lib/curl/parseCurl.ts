@@ -1,5 +1,6 @@
-import { tokenize } from '@/shared/lib/curl/tokenize';
 import type { JsonValue } from '@/shared/types/json';
+
+import { tokenize } from '@/shared/lib/curl/tokenize';
 import { isJsonValue } from '@/shared/types/json';
 
 export interface CurlPair {

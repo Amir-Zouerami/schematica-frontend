@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 import { userSchema } from '@/features/auth/api/authSchemas';
+import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 
 const userListSchema = z.object({ items: z.array(userSchema) });
 

@@ -1,8 +1,8 @@
+import { z } from 'zod';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { z } from 'zod';
 
-import { userSchema, type User } from '@/features/auth/api/authSchemas';
+import { type User, userSchema } from '@/features/auth/api/authSchemas';
 
 const persistedSessionSchema = z.object({
   token: z.string().nullable(),

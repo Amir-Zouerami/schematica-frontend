@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 
-import { appEnv } from '@/shared/config/env';
 import { UserMenu } from '@/features/auth/ui/UserMenu';
 import { ThemeToggle } from '@/features/theme-toggle/ui/ThemeToggle';
+import { appEnv } from '@/shared/config/env';
 
 export function AppHeader() {
   return (

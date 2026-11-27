@@ -3,9 +3,10 @@ import { Search, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
+import type { OperationSummary } from '@/features/docs/api/docsSchemas';
+
 import { projectRoute } from '@/app/router/routeConfig';
 import { docsKeys, getDocsOverview } from '@/features/docs/api/docsApi';
-import type { OperationSummary } from '@/features/docs/api/docsSchemas';
 import { MethodBadge } from '@/features/docs/ui/MethodBadge';
 import { OperationDetailPanel } from '@/features/docs/ui/OperationDetailPanel';
 import { describeError, isApiError } from '@/shared/api/errors';

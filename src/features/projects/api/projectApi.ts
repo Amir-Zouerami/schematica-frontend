@@ -1,9 +1,9 @@
-import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 import {
+  type LintPolicy,
   projectListSchema,
   projectSchema,
-  type LintPolicy,
 } from '@/features/projects/api/projectSchemas';
+import { apiRequest, requestValidated } from '@/shared/api/apiClient';
 
 export interface ProjectInput {
   name: string;

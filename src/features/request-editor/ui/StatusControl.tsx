@@ -4,7 +4,7 @@ import { documentQuery, type ProjectDocument } from '@/entities/api-document/api
 import { readDraft } from '@/entities/api-document/draft/readDraft';
 import { writeOperation } from '@/entities/api-document/draft/writeOperation';
 import { statusLabels } from '@/entities/api-document/model/labels';
-import { requestStatuses, type ApiRequest } from '@/entities/api-document/model/types';
+import { type ApiRequest, requestStatuses } from '@/entities/api-document/model/types';
 import { updateOperation } from '@/features/request-editor/api/requestApi';
 import { describeError, isStaleWrite } from '@/shared/api/errors';
 import { toast } from '@/shared/ui/porcelain/toast';

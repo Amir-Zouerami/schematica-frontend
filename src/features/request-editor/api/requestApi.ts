@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 import type { HttpMethod } from '@/entities/api-document/model/types';
+import type { JsonObject } from '@/shared/types/json';
+
 import { applyImport, previewImport } from '@/features/imports/api/importApi';
 import { mutateWithEtag } from '@/shared/api/etagClient';
-import type { JsonObject } from '@/shared/types/json';
 
 const writeResultSchema = z.object({ revision: z.number() });
 

@@ -1,5 +1,6 @@
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import type { ComponentProps, ReactNode } from 'react';
+
+import { ThemeProvider as NextThemesProvider } from 'next-themes';
 
 type NextThemeProviderProps = ComponentProps<typeof NextThemesProvider>;
 

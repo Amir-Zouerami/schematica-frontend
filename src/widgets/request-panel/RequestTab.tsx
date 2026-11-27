@@ -1,5 +1,9 @@
 import { useState } from 'react';
 
+import type { ApiRequest, Content, Parameter } from '@/entities/api-document/model/types';
+import type { CodeLanguage } from '@/shared/lib/highlight';
+import type { JsonValue } from '@/shared/types/json';
+
 import {
   axiosSnippet,
   curlSnippet,
@@ -9,9 +13,6 @@ import {
   requestSchemaSnippet,
   requestTypesSnippet,
 } from '@/entities/api-document/model/snippets';
-import type { ApiRequest, Content, Parameter } from '@/entities/api-document/model/types';
-import type { CodeLanguage } from '@/shared/lib/highlight';
-import type { JsonValue } from '@/shared/types/json';
 import { CodeBlock } from '@/shared/ui/porcelain/CodeBlock';
 import { Segmented } from '@/shared/ui/porcelain/Segmented';
 import { copyText } from '@/shared/ui/porcelain/toast';

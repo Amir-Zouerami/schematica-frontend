@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Finding } from '@/features/imports/api/importSchemas';
+
 import { groupFindings, summarizeByCode } from '@/features/imports/model/groupFindings';
 
 function finding(overrides: Partial<Finding>): Finding {

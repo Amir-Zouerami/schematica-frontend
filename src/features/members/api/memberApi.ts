@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
+import { type ProjectRole, projectRoleSchema } from '@/features/projects/api/projectSchemas';
 import { apiRequest, requestValidated } from '@/shared/api/apiClient';
-import { projectRoleSchema, type ProjectRole } from '@/features/projects/api/projectSchemas';
 
 const membershipSchema = z.object({
   projectId: z.string(),

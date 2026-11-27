@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { highlight, type CodeLanguage } from '@/shared/lib/highlight';
+import { type CodeLanguage, highlight } from '@/shared/lib/highlight';
 
 /** Syntax-highlighted code. The plain text shows until the grammar has loaded. */
 export function CodeBlock({ code, language }: { code: string; language: CodeLanguage }) {

@@ -1,10 +1,11 @@
 import type { ComponentKind, ComponentRef } from '@/features/docs/model/schema';
-import { requestValidated } from '@/shared/api/apiClient';
+
 import {
   componentDetailSchema,
   docsOverviewSchema,
   operationDetailSchema,
 } from '@/features/docs/api/docsSchemas';
+import { requestValidated } from '@/shared/api/apiClient';
 
 export const docsKeys = {
   overview: (projectId: string) => ['docs', projectId, 'overview'] as const,

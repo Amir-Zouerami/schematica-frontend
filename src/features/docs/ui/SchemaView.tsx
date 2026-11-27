@@ -4,13 +4,13 @@ import { useState } from 'react';
 
 import { docsKeys, getComponent } from '@/features/docs/api/docsApi';
 import {
+  type ComponentRef,
   formatValue,
   isExpandable,
   parseComponentRef,
   parseSchema,
-  typeLabel,
-  type ComponentRef,
   type SchemaNode,
+  typeLabel,
 } from '@/features/docs/model/schema';
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';

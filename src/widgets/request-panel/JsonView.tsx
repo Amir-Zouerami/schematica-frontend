@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 import type { Field } from '@/entities/api-document/model/types';
-import { Markdown } from '@/shared/ui/markdown';
 import type { JsonValue } from '@/shared/types/json';
+
+import { Markdown } from '@/shared/ui/markdown';
 
 /** Objects below this level start folded. */
 const openDepth = 2;

@@ -1,20 +1,21 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import type { BodyDraft, RequestDraft } from '@/entities/api-document/draft/types';
+import type { JsonValue } from '@/shared/types/json';
+
 import { documentQuery, type ProjectDocument } from '@/entities/api-document/api/documentApi';
 import { isJsonType, rawOperationOf } from '@/entities/api-document/draft/readDraft';
 import { inferShape } from '@/entities/api-document/draft/shape';
-import type { BodyDraft, RequestDraft } from '@/entities/api-document/draft/types';
 import { readExample, same, writeOperation } from '@/entities/api-document/draft/writeOperation';
 import { asObject } from '@/entities/api-document/model/json';
 import { requestKey } from '@/entities/api-document/model/readDocument';
 import {
   createOperation,
+  type Location,
   startDocument,
   updateOperation,
-  type Location,
 } from '@/features/request-editor/api/requestApi';
 import { isStaleWrite } from '@/shared/api/errors';
-import type { JsonValue } from '@/shared/types/json';
 
 /** What was being edited, as it was when editing began. */
 export interface Original extends Location {

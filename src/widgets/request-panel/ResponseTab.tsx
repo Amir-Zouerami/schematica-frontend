@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
+import type { ResponseVariant } from '@/entities/api-document/model/types';
+
 import { statusTexts } from '@/entities/api-document/model/labels';
 import { declaration, schemaSnippet } from '@/entities/api-document/model/snippets';
-import type { ResponseVariant } from '@/entities/api-document/model/types';
 import { CodeBlock } from '@/shared/ui/porcelain/CodeBlock';
 import { Segmented } from '@/shared/ui/porcelain/Segmented';
 import { copyText } from '@/shared/ui/porcelain/toast';

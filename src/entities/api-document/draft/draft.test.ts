@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import type { RequestDraft } from '@/entities/api-document/draft/types';
+import type { JsonObject } from '@/shared/types/json';
+
 import { draftFromCurl } from '@/entities/api-document/draft/fromCurl';
 import { findProblem } from '@/entities/api-document/draft/problems';
 import { emptyResponse, rawOperationOf, readDraft } from '@/entities/api-document/draft/readDraft';
 import { inferShape, newField } from '@/entities/api-document/draft/shape';
 import { writeOperation } from '@/entities/api-document/draft/writeOperation';
-import type { RequestDraft } from '@/entities/api-document/draft/types';
 import { readDocument } from '@/entities/api-document/model/readDocument';
-import type { JsonObject } from '@/shared/types/json';
 
 const document: JsonObject = {
   openapi: '3.1.0',

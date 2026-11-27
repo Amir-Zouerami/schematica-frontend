@@ -1,14 +1,14 @@
 import { Plus } from 'lucide-react';
-import { useState, type KeyboardEvent } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 
+import { textProblem } from '@/entities/api-document/draft/problems';
 import { emptyBody, exampleText, isJsonType } from '@/entities/api-document/draft/readDraft';
 import { readShape, shapeSchema } from '@/entities/api-document/draft/shape';
-import { draftId, type BodyDraft } from '@/entities/api-document/draft/types';
-import { textProblem } from '@/entities/api-document/draft/problems';
+import { type BodyDraft, draftId } from '@/entities/api-document/draft/types';
+import { asObject } from '@/entities/api-document/model/json';
 import { exampleOf } from '@/entities/api-document/model/schema';
 import { inferBody } from '@/features/request-editor/model/saveRequest';
 import { ShapeEditor } from '@/features/request-editor/ui/ShapeEditor';
-import { asObject } from '@/entities/api-document/model/json';
 import { isJsonValue, type JsonObject } from '@/shared/types/json';
 import { Segmented } from '@/shared/ui/porcelain/Segmented';
 

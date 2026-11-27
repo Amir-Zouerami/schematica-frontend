@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Activity } from '@/features/activity/activityApi';
+
 import { formatDate } from '@/shared/lib/formatDate';
 import { initials } from '@/shared/lib/initials';
 

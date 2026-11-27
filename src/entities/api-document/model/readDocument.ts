@@ -1,21 +1,22 @@
+import type { JsonObject, JsonValue } from '@/shared/types/json';
+
 import { asArray, asObject, asString, asText, isObject } from '@/entities/api-document/model/json';
 import { dereference, resolveSchema } from '@/entities/api-document/model/refs';
 import { exampleOf, fieldsOf, typeLabel } from '@/entities/api-document/model/schema';
 import {
-  httpMethods,
-  parameterLocations,
-  requestStatuses,
   type ApiModel,
   type ApiRequest,
   type Content,
   type HttpMethod,
+  httpMethods,
   type NamedExample,
   type Parameter,
+  parameterLocations,
   type RequestBody,
   type RequestStatus,
+  requestStatuses,
   type ResponseVariant,
 } from '@/entities/api-document/model/types';
-import type { JsonObject, JsonValue } from '@/shared/types/json';
 
 /** Where Schematica keeps what OpenAPI has no field for. */
 export const statusExtension = 'x-schematica-status';

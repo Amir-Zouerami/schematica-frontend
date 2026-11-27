@@ -2,14 +2,15 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useState } from 'react';
 import { z } from 'zod';
 
+import type { ApiRequest } from '@/entities/api-document/model/types';
+
 import { documentQuery, type ProjectDocument } from '@/entities/api-document/api/documentApi';
 import { rawOperationOf } from '@/entities/api-document/draft/readDraft';
-import type { ApiRequest } from '@/entities/api-document/model/types';
 import {
+  type Activity,
   activityQuery,
   concernsRequest,
   revisionOf,
-  type Activity,
 } from '@/features/activity/activityApi';
 import { ChangelogList } from '@/features/activity/ChangelogList';
 import { updateOperation } from '@/features/request-editor/api/requestApi';

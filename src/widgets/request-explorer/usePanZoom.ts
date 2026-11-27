@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
 
 export interface View {
   x: number;

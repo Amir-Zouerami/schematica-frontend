@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
-import { lintPolicySchema, type Project } from '@/features/projects/api/projectSchemas';
 import type { ProjectInput } from '@/features/projects/api/projectApi';
+
+import { lintPolicySchema, type Project } from '@/features/projects/api/projectSchemas';
 import { lintPolicyOptions } from '@/features/projects/ui/lintPolicyCopy';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';

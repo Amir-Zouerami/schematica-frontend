@@ -1,8 +1,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 
-import { readDocument } from '@/entities/api-document/model/readDocument';
 import type { ApiModel } from '@/entities/api-document/model/types';
+
+import { readDocument } from '@/entities/api-document/model/readDocument';
 import { requestValidated } from '@/shared/api/apiClient';
 import { isApiError } from '@/shared/api/errors';
 import { isJsonValue, type JsonObject } from '@/shared/types/json';

@@ -1,5 +1,6 @@
 import type { Content } from '@/entities/api-document/model/types';
 import type { JsonValue } from '@/shared/types/json';
+
 import { CodeBlock } from '@/shared/ui/porcelain/CodeBlock';
 import { FieldTable } from '@/widgets/request-panel/FieldTable';
 import { JsonView } from '@/widgets/request-panel/JsonView';

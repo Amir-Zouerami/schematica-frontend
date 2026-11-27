@@ -1,6 +1,8 @@
 import { Plus, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
+import type { JsonObject } from '@/shared/types/json';
+
 import { syncPathParameters } from '@/entities/api-document/draft/pathParameters';
 import { exampleProblem, pathNames, pathProblem } from '@/entities/api-document/draft/problems';
 import {
@@ -16,7 +18,6 @@ import {
 } from '@/entities/api-document/model/types';
 import { OptionalBody } from '@/features/request-editor/ui/BodyEditor';
 import { MarkdownField } from '@/features/request-editor/ui/MarkdownField';
-import type { JsonObject } from '@/shared/types/json';
 
 const parameterTypes = [
   'string',

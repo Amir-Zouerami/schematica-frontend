@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { login, register } from '@/features/auth/api/authApi';
 import type { TokenResponse } from '@/features/auth/api/authSchemas';
+
+import { login, register } from '@/features/auth/api/authApi';
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';
 import { Button } from '@/shared/ui/button';

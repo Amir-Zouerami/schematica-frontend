@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useSessionStore } from '@/entities/session/sessionStore';
 import {
   adminKeys,
   createBackup,
@@ -9,7 +10,6 @@ import {
   pruneSessions,
   updateUser,
 } from '@/features/admin/api/adminApi';
-import { useSessionStore } from '@/entities/session/sessionStore';
 import { describeError } from '@/shared/api/errors';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { Alert } from '@/shared/ui/alert';

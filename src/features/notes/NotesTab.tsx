@@ -9,8 +9,8 @@ import {
   addNote,
   deleteNote,
   editNote,
-  notesQuery,
   type Note,
+  notesQuery,
   type NoteTarget,
 } from '@/features/notes/notesApi';
 import { describeError } from '@/shared/api/errors';

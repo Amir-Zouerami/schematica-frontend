@@ -14,7 +14,7 @@ import {
   revokeInvitation,
   setMemberRole,
 } from '@/features/members/api/memberApi';
-import { projectRoleSchema, type ProjectRole } from '@/features/projects/api/projectSchemas';
+import { type ProjectRole, projectRoleSchema } from '@/features/projects/api/projectSchemas';
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';
 import { Badge } from '@/shared/ui/badge';

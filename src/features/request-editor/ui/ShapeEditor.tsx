@@ -1,8 +1,8 @@
 import { MoreHorizontal, Plus, X } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { type CSSProperties, useState } from 'react';
 
 import { newField } from '@/entities/api-document/draft/shape';
-import { fieldKinds, type FieldKind, type ShapeField } from '@/entities/api-document/draft/types';
+import { type FieldKind, fieldKinds, type ShapeField } from '@/entities/api-document/draft/types';
 
 const formats: Partial<Record<FieldKind, readonly string[]>> = {
   string: ['date', 'date-time', 'email', 'uuid', 'uri', 'password', 'binary'],

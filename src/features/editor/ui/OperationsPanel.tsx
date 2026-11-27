@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { docsKeys, getDocsOverview, getOperationDetail } from '@/features/docs/api/docsApi';
 import type { OperationDetail } from '@/features/docs/api/docsSchemas';
+
+import { docsKeys, getDocsOverview, getOperationDetail } from '@/features/docs/api/docsApi';
 import { MethodBadge } from '@/features/docs/ui/MethodBadge';
 import { updateOperation } from '@/features/editor/api/editorApi';
 import { WriteError } from '@/features/editor/ui/WriteError';

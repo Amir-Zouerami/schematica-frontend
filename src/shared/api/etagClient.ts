@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 
-import { requestValidated } from '@/shared/api/apiClient';
 import type { ApiResult, EtagMutationOptions } from '@/shared/api/httpTypes';
+
+import { requestValidated } from '@/shared/api/apiClient';
 
 /**
  * Centralizes active-document writes so no screen can forget the backend's revision precondition.

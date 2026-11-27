@@ -1,5 +1,6 @@
-import { asArray, asObject, asString, isObject } from '@/entities/api-document/model/json';
 import type { JsonObject, JsonValue } from '@/shared/types/json';
+
+import { asArray, asObject, asString, isObject } from '@/entities/api-document/model/json';
 
 /** Deeper structures are cut off, which also ends schemas that refer to themselves. */
 const maximumDepth = 12;

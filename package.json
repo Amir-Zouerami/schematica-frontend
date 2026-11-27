@@ -55,6 +55,7 @@
     "autoprefixer": "10.5.2",
     "eslint": "10.6.0",
     "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.3",
     "postcss": "8.5.16",

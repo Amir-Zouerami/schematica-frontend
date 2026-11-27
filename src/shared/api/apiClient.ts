@@ -1,8 +1,9 @@
 import type { z } from 'zod';
 
-import { appEnv } from '@/shared/config/env';
-import { ApiContractError, ApiError } from '@/shared/api/errors';
 import type { ApiHeaders, ApiRequestOptions, ApiResult } from '@/shared/api/httpTypes';
+
+import { ApiContractError, ApiError } from '@/shared/api/errors';
+import { appEnv } from '@/shared/config/env';
 import { isJsonValue } from '@/shared/types/json';
 
 const apiPrefix = '/api/v3';

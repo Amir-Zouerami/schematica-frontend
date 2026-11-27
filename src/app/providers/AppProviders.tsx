@@ -1,8 +1,9 @@
-import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
-import { ThemeProvider } from '@/app/providers/ThemeProvider';
+import { QueryClientProvider } from '@tanstack/react-query';
+
 import { queryClient } from '@/app/providers/queryClient';
+import { ThemeProvider } from '@/app/providers/ThemeProvider';
 import { TooltipProvider } from '@/shared/ui/tooltip';
 
 interface AppProvidersProps {

@@ -2,20 +2,21 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import type { ProjectDocument } from '@/entities/api-document/api/documentApi';
+import type { RequestDraft } from '@/entities/api-document/draft/types';
+import type { ApiRequest } from '@/entities/api-document/model/types';
+
 import { draftFromCurl } from '@/entities/api-document/draft/fromCurl';
 import { findProblem } from '@/entities/api-document/draft/problems';
 import { emptyDraft, readDraft } from '@/entities/api-document/draft/readDraft';
-import type { RequestDraft } from '@/entities/api-document/draft/types';
 import { same } from '@/entities/api-document/draft/writeOperation';
 import { requestKey } from '@/entities/api-document/model/readDocument';
-import type { ApiRequest } from '@/entities/api-document/model/types';
+import { useEditLock } from '@/features/collaboration/locks';
 import {
   operationSnapshot,
+  type Original,
   saveRequest,
   StaleRequest,
-  type Original,
 } from '@/features/request-editor/model/saveRequest';
-import { useEditLock } from '@/features/collaboration/locks';
 import { ConflictDialog } from '@/features/request-editor/ui/ConflictDialog';
 import { CurlPane } from '@/features/request-editor/ui/CurlPane';
 import { RequestForm } from '@/features/request-editor/ui/RequestForm';

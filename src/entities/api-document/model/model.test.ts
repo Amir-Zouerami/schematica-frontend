@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { JsonObject } from '@/shared/types/json';
+
 import { groupByTag, readDocument } from '@/entities/api-document/model/readDocument';
 import {
   axiosSnippet,
@@ -7,7 +9,6 @@ import {
   outgoing,
   requestTypesSnippet,
 } from '@/entities/api-document/model/snippets';
-import type { JsonObject } from '@/shared/types/json';
 
 const document: JsonObject = {
   openapi: '3.1.0',

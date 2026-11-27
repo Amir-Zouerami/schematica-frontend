@@ -1,5 +1,6 @@
-import { groupFindings, summarizeByCode } from '@/features/imports/model/groupFindings';
 import type { Finding } from '@/features/imports/api/importSchemas';
+
+import { groupFindings, summarizeByCode } from '@/features/imports/model/groupFindings';
 import { Alert } from '@/shared/ui/alert';
 import { Badge } from '@/shared/ui/badge';
 

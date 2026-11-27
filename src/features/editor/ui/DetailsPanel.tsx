@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { editorKeys, getInfo, updateInfo, type InfoInput } from '@/features/editor/api/editorApi';
+import { editorKeys, getInfo, type InfoInput, updateInfo } from '@/features/editor/api/editorApi';
 import { WriteError } from '@/features/editor/ui/WriteError';
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';

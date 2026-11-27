@@ -1,8 +1,9 @@
+import type { ApiRequest, Content, Parameter } from '@/entities/api-document/model/types';
+import type { JsonObject, JsonValue } from '@/shared/types/json';
+
 import { asArray, asObject, asString } from '@/entities/api-document/model/json';
 import { typeLabel } from '@/entities/api-document/model/schema';
-import type { ApiRequest, Content, Parameter } from '@/entities/api-document/model/types';
-import { buildCurl, bodyText, requestUrl, type OutgoingRequest } from '@/shared/lib/curl/buildCurl';
-import type { JsonObject, JsonValue } from '@/shared/types/json';
+import { bodyText, buildCurl, type OutgoingRequest, requestUrl } from '@/shared/lib/curl/buildCurl';
 
 export const bearerPlaceholder = 'Bearer <token>';
 

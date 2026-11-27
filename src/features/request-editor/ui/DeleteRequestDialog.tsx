@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { documentQuery, type ProjectDocument } from '@/entities/api-document/api/documentApi';
 import type { ApiRequest } from '@/entities/api-document/model/types';
+
+import { documentQuery, type ProjectDocument } from '@/entities/api-document/api/documentApi';
 import { deleteOperation } from '@/features/request-editor/api/requestApi';
 import { describeError, isStaleWrite } from '@/shared/api/errors';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';

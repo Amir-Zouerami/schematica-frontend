@@ -1,5 +1,6 @@
-import { statusLabels } from '@/entities/api-document/model/labels';
 import type { RequestDraft } from '@/entities/api-document/draft/types';
+
+import { statusLabels } from '@/entities/api-document/model/labels';
 import { Modal } from '@/shared/ui/porcelain/Modal';
 
 const rows: readonly [string, (draft: RequestDraft) => string][] = [

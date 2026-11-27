@@ -1,13 +1,13 @@
-import { inferShape } from '@/entities/api-document/draft/shape';
-import { emptyBody, emptyDraft, exampleText } from '@/entities/api-document/draft/readDraft';
 import { syncPathParameters } from '@/entities/api-document/draft/pathParameters';
+import { emptyBody, emptyDraft, exampleText } from '@/entities/api-document/draft/readDraft';
+import { inferShape } from '@/entities/api-document/draft/shape';
 import {
   draftId,
   type ParameterDraft,
   type RequestDraft,
 } from '@/entities/api-document/draft/types';
 import { httpMethods } from '@/entities/api-document/model/types';
-import { parseCurl, type CurlPair } from '@/shared/lib/curl/parseCurl';
+import { type CurlPair, parseCurl } from '@/shared/lib/curl/parseCurl';
 
 const typeOfText = (value: string) =>
   /^-?\d+$/.test(value) ? 'integer' : /^(true|false)$/.test(value) ? 'boolean' : 'string';

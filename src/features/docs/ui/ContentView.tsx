@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 
 import { docsKeys, getComponent } from '@/features/docs/api/docsApi';
 import {
+  type ComponentRef,
   formatValue,
   parseComponentRef,
   parseContent,
   parseSchema,
-  type ComponentRef,
 } from '@/features/docs/model/schema';
 import { SchemaView } from '@/features/docs/ui/SchemaView';
 import { describeError } from '@/shared/api/errors';

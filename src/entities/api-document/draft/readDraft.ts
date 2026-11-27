@@ -1,7 +1,10 @@
+import type { ApiRequest, Parameter } from '@/entities/api-document/model/types';
+import type { JsonObject, JsonValue } from '@/shared/types/json';
+
 import { componentOf, readShape } from '@/entities/api-document/draft/shape';
 import {
-  draftId,
   type BodyDraft,
+  draftId,
   type ParameterDraft,
   type RequestDraft,
   type ResponseDraft,
@@ -9,8 +12,6 @@ import {
 import { asArray, asObject, asString } from '@/entities/api-document/model/json';
 import { variantsExtension } from '@/entities/api-document/model/readDocument';
 import { dereference, resolveSchema } from '@/entities/api-document/model/refs';
-import type { ApiRequest, Parameter } from '@/entities/api-document/model/types';
-import type { JsonObject, JsonValue } from '@/shared/types/json';
 
 export const isJsonType = (contentType: string) => /json|form/.test(contentType);
 

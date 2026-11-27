@@ -1,12 +1,13 @@
+import type { JsonObject, JsonValue } from '@/shared/types/json';
+
 import {
   draftId,
-  fieldKinds,
   type FieldKind,
+  fieldKinds,
   type ShapeField,
 } from '@/entities/api-document/draft/types';
 import { asArray, asObject, asString, asText, isObject } from '@/entities/api-document/model/json';
 import { dereference, refName, resolveSchema } from '@/entities/api-document/model/refs';
-import type { JsonObject, JsonValue } from '@/shared/types/json';
 
 export const newField = (overrides: Partial<ShapeField> = {}): ShapeField => ({
   id: draftId(),

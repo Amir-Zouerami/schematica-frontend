@@ -1,6 +1,7 @@
-import { asArray, asObject, asString, asText, isObject } from '@/entities/api-document/model/json';
 import type { Field } from '@/entities/api-document/model/types';
 import type { JsonObject, JsonValue } from '@/shared/types/json';
+
+import { asArray, asObject, asString, asText, isObject } from '@/entities/api-document/model/json';
 
 /* Everything here expects a resolved schema (see `resolveSchema`). */
 

@@ -1,5 +1,7 @@
 import { Plus } from 'lucide-react';
 
+import type { JsonObject } from '@/shared/types/json';
+
 import { emptyResponse } from '@/entities/api-document/draft/readDraft';
 import {
   draftId,
@@ -9,7 +11,6 @@ import {
 import { statusTexts } from '@/entities/api-document/model/labels';
 import { OptionalBody } from '@/features/request-editor/ui/BodyEditor';
 import { StatusPicker } from '@/features/request-editor/ui/StatusPicker';
-import type { JsonObject } from '@/shared/types/json';
 
 interface ResponsesFormProps {
   draft: RequestDraft;

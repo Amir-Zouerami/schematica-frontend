@@ -1,11 +1,11 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 
-import { routePaths } from '@/app/router/routeConfig';
 import { RequireAuth } from '@/app/guards/RequireAuth';
+import { routePaths } from '@/app/router/routeConfig';
 import { AppShell } from '@/widgets/app-shell/AppShell';
-import { ProjectLayout } from '@/widgets/project-layout/ProjectLayout';
 import { PageLoading } from '@/widgets/app-shell/PageLoading';
+import { ProjectLayout } from '@/widgets/project-layout/ProjectLayout';
 
 const LoginPage = lazy(() => import('@/pages/login/LoginPage'));
 const UniversePage = lazy(() => import('@/pages/universe/UniversePage'));
