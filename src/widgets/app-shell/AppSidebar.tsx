@@ -25,7 +25,7 @@ export function AppSidebar() {
   return (
     <aside className="hidden w-64 shrink-0 lg:block">
       <div className="sticky top-20 space-y-4">
-        <div className="luma-panel rounded-2xl p-3">
+        <div className="card-porcelain rounded-2xl p-3">
           <div className="mb-2 flex items-center gap-2 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
             <Sparkles className="size-3.5" />
             Workspace

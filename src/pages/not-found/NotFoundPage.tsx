@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 function NotFoundPage() {
   return (
     <div className="grid min-h-screen place-items-center px-4">
-      <Card className="luma-panel w-full max-w-md text-center">
+      <Card className="card-porcelain w-full max-w-md text-center">
         <CardHeader>
           <CardTitle>Page not found</CardTitle>
           <CardDescription>The route does not exist in the v3 frontend shell.</CardDescription>

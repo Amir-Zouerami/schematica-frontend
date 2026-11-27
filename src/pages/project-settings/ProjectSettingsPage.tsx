@@ -48,7 +48,7 @@ function ProjectSettingsPage() {
   return (
     <div className="grid gap-5 xl:grid-cols-2">
       <div className="space-y-5">
-        <Card className="luma-subtle-panel">
+        <Card className="card-porcelain">
           <CardHeader>
             <CardTitle>General</CardTitle>
             <CardDescription>
@@ -67,7 +67,7 @@ function ProjectSettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="luma-subtle-panel border-destructive/40">
+        <Card className="card-porcelain border-destructive/40">
           <CardHeader>
             <CardTitle>Delete project</CardTitle>
             <CardDescription>

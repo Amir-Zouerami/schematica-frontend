@@ -49,7 +49,7 @@ function ProjectDocsPage() {
   if (overview.isError) {
     if (isApiError(overview.error) && overview.error.status === 404) {
       return (
-        <Card className="luma-subtle-panel">
+        <Card className="card-porcelain">
           <CardHeader className="items-center text-center">
             <Upload className="size-8 text-muted-foreground" />
             <CardTitle>No API document yet</CardTitle>
@@ -70,7 +70,7 @@ function ProjectDocsPage() {
 
   return (
     <div className="space-y-5">
-      <section className="luma-panel rounded-2xl p-5">
+      <section className="card-porcelain rounded-2xl p-5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-semibold" dir="auto">
             {overview.data.title}
@@ -147,7 +147,7 @@ function ProjectDocsPage() {
           </nav>
         </aside>
 
-        <Card className="luma-subtle-panel min-w-0">
+        <Card className="card-porcelain min-w-0">
           <CardContent className="p-6">
             {active !== null ? (
               <OperationDetailPanel

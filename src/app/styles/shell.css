@@ -1,0 +1,180 @@
+@layer components {
+  .floating {
+    position: fixed;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--chrome);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+  .brand {
+    top: 12px;
+    left: 12px;
+    gap: 9px;
+    padding-inline-end: 14px;
+    color: var(--strong);
+    font-weight: 700;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--strong);
+  }
+  .account {
+    top: 12px;
+    right: 12px;
+  }
+  .avatar {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #6a5ae0;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .dock {
+    bottom: 12px;
+    left: 50%;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .dock :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 9px;
+    color: var(--dim);
+    font-size: 0.93em;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .dock :is(a, button):hover,
+  .dock [aria-current='page'] {
+    background: var(--sunk);
+    color: var(--strong);
+  }
+  .dock .dock-main {
+    background: var(--strong);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  .dock .dock-main:hover {
+    background: var(--strong);
+    color: var(--bg);
+  }
+
+  /* The project circles. */
+  .universe {
+    position: fixed;
+    inset: 0;
+    overflow: auto;
+    padding: 90px 24px 120px;
+  }
+  .galaxy {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: 56px 70px;
+    min-height: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .orb-slot {
+    position: relative;
+  }
+  .orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    color: #fff;
+    isolation: isolate;
+    text-align: center;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    background:
+      radial-gradient(120% 90% at 22% 12%, #ffffff59, transparent 46%),
+      radial-gradient(
+        80% 80% at 82% 88%,
+        color-mix(in srgb, var(--from) 85%, #fff),
+        transparent 62%
+      ),
+      radial-gradient(
+        90% 90% at 78% 18%,
+        color-mix(in srgb, var(--from) 70%, #38d8ff),
+        transparent 60%
+      ),
+      linear-gradient(150deg, var(--from), var(--to));
+    box-shadow:
+      inset 0 1px 1px #ffffffa6,
+      inset 0 0 46px #ffffff2e,
+      0 34px 70px -18px color-mix(in srgb, var(--to) 62%, transparent);
+  }
+  .orb:hover {
+    transform: scale(1.045);
+  }
+  .orb::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    opacity: 0.34;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .orb::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border: 1px solid color-mix(in srgb, var(--from) 34%, transparent);
+    border-radius: 50%;
+  }
+  .orb-label {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 28px;
+    text-shadow: 0 1px 10px #0003;
+  }
+  .orb-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 1.35em;
+    font-weight: 600;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .orb-note {
+    font-size: 0.82em;
+    opacity: 0.9;
+  }
+  .orb-more {
+    position: absolute;
+    z-index: 2;
+    top: 14px;
+    right: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    border-radius: 50%;
+  }
+}

@@ -35,7 +35,7 @@ export function PendingInvitations() {
   if (invitations.data === undefined || invitations.data.length === 0) return null;
 
   return (
-    <Card className="luma-subtle-panel border-primary/40">
+    <Card className="card-porcelain border-primary/40">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MailOpen className="size-5 text-primary" />

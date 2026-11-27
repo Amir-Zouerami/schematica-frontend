@@ -6,8 +6,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { ChangePasswordDialog } from '@/features/auth/ui/ChangePasswordDialog';
 import { apiRequest } from '@/shared/api/apiClient';
-import { Avatar, AvatarFallback } from '@/shared/ui/avatar';
-import { Button } from '@/shared/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,12 +57,9 @@ export function UserMenu() {
       />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="gap-2 px-2" aria-label="Account menu">
-            <Avatar className="size-7">
-              <AvatarFallback className="text-xs">{initials(user.displayName)}</AvatarFallback>
-            </Avatar>
-            <bdi className="hidden max-w-32 truncate text-sm sm:inline">{user.displayName}</bdi>
-          </Button>
+          <button type="button" className="avatar cursor-pointer" aria-label="Account menu">
+            {initials(user.displayName)}
+          </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel className="space-y-0.5">
@@ -75,7 +70,7 @@ export function UserMenu() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {user.systemRole === 'admin' ? (
-            <DropdownMenuItem asChild className="lg:hidden">
+            <DropdownMenuItem asChild>
               <Link to="/admin">
                 <Shield className="size-4" />
                 Admin

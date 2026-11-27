@@ -35,7 +35,7 @@ export function UsersPanel() {
   });
 
   return (
-    <Card className="luma-subtle-panel">
+    <Card className="card-porcelain">
       <CardHeader>
         <CardTitle>Users</CardTitle>
         <CardDescription>Disabling a user signs them out everywhere.</CardDescription>
@@ -131,7 +131,7 @@ export function DataPanel() {
   const prune = useMutation({ mutationFn: pruneSessions });
 
   return (
-    <Card className="luma-subtle-panel">
+    <Card className="card-porcelain">
       <CardHeader>
         <CardTitle>Data and backups</CardTitle>
         <CardDescription>

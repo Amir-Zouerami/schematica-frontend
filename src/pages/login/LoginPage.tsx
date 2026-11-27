@@ -30,7 +30,7 @@ function LoginPage() {
 
   return (
     <div className="grid min-h-screen place-items-center px-4 py-10">
-      <Card className="luma-panel w-full max-w-md">
+      <Card className="card-porcelain w-full max-w-md">
         <CardHeader>
           <div className="mb-2 grid size-11 place-items-center rounded-2xl bg-primary text-primary-foreground">
             <KeyRound className="size-5" />

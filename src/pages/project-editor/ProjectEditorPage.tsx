@@ -23,7 +23,7 @@ function ProjectEditorPage() {
   if (document.isError) {
     if (isApiError(document.error) && document.error.status === 404) {
       return (
-        <Card className="luma-subtle-panel">
+        <Card className="card-porcelain">
           <CardHeader className="items-center text-center">
             <Upload className="size-8 text-muted-foreground" />
             <CardTitle>Nothing to edit yet</CardTitle>
@@ -52,7 +52,7 @@ function ProjectEditorPage() {
           <TabsTrigger value="quality">Quality</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
-        <Card className="luma-subtle-panel mt-3">
+        <Card className="card-porcelain mt-3">
           <CardContent className="p-6">
             <TabsContent value="operations">
               <OperationsPanel projectId={projectId} etag={active.etag} onSaved={refresh} />

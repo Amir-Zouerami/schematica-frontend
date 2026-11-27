@@ -48,7 +48,7 @@ export function ExportWorkflow({ projectId }: { projectId: string }) {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
-      <Card className="luma-subtle-panel">
+      <Card className="card-porcelain">
         <CardHeader>
           <CardTitle>Export the document</CardTitle>
           <CardDescription>
@@ -109,7 +109,7 @@ export function ExportWorkflow({ projectId }: { projectId: string }) {
         </CardContent>
       </Card>
 
-      <Card className="luma-subtle-panel">
+      <Card className="card-porcelain">
         <CardHeader>
           <CardTitle>History</CardTitle>
         </CardHeader>

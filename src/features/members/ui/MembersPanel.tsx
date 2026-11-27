@@ -107,7 +107,7 @@ export function MembersPanel({ projectId }: { projectId: string }) {
   const failure = [changeRole, remove, revoke].find((mutation) => mutation.isError)?.error;
 
   return (
-    <Card className="luma-subtle-panel">
+    <Card className="card-porcelain">
       <CardHeader>
         <CardTitle>People</CardTitle>
         <CardDescription>

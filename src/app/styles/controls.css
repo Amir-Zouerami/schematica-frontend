@@ -1,0 +1,237 @@
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--strong);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .button:hover:not(:disabled) {
+    background: var(--sunk);
+  }
+  .button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .button-main {
+    background: var(--strong);
+    border-color: var(--strong);
+    color: var(--bg);
+  }
+  .button-main:hover:not(:disabled) {
+    background: var(--strong);
+    opacity: 0.9;
+  }
+  .button-danger {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    color: var(--danger);
+  }
+  .button-small {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 0.86em;
+  }
+
+  .icon-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    color: var(--dim);
+    cursor: pointer;
+  }
+  .icon-button:hover {
+    background: var(--sunk);
+    color: var(--strong);
+  }
+  .icon-button svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--sunk);
+  }
+  .segmented button {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 6px;
+    color: var(--dim);
+    font-size: 0.86em;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .segmented button[aria-pressed='true'] {
+    background: var(--surface);
+    box-shadow: 0 1px 3px #00000022;
+    color: var(--strong);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    color: var(--dim);
+    font-size: 0.83em;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--link-soft);
+    border-color: var(--link);
+    color: var(--link);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--sunk);
+    color: var(--dim);
+    font-size: 0.78em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* `--method` is set by a .method-* class so anything can take a method's colour. */
+  .method-get {
+    --method: var(--get);
+  }
+  .method-post {
+    --method: var(--post);
+  }
+  .method-put {
+    --method: var(--put);
+  }
+  .method-patch {
+    --method: var(--patch);
+  }
+  .method-delete {
+    --method: var(--delete);
+  }
+  .method-query {
+    --method: var(--query);
+  }
+  .method-options {
+    --method: var(--options);
+  }
+  .method-head {
+    --method: var(--head);
+  }
+  .method-trace {
+    --method: var(--trace);
+  }
+  .verb {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 66px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 99px;
+    background: var(--method);
+    color: #fff;
+    font: 700 11px/1 var(--font-mono);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .code-2 {
+    --code: var(--ok);
+  }
+  .code-3 {
+    --code: var(--info);
+  }
+  .code-4 {
+    --code: var(--warn);
+  }
+  .code-5 {
+    --code: var(--danger);
+  }
+  .code-1,
+  .code-d {
+    --code: var(--dim);
+  }
+
+  .select-plain {
+    height: 28px;
+    max-width: 260px;
+    border: 0;
+    background: transparent;
+    color: var(--strong);
+    font: 500 12px var(--font-mono);
+  }
+  .select-plain option {
+    background: var(--surface);
+  }
+
+  .section-title {
+    margin: 0 0 12px;
+    color: var(--dim);
+    font-size: 0.74em;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .empty {
+    padding: 18px;
+    color: var(--dim);
+    text-align: center;
+  }
+
+  .card-porcelain {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  /* Highlighted code from Shiki. */
+  .code-block pre {
+    margin: 0;
+    padding: 16px 18px;
+    background: transparent !important;
+    font: 12.5px/1.75 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .code-block code {
+    font-family: var(--font-mono);
+  }
+  .code-block span {
+    color: var(--shiki-light);
+  }
+  .dark .code-block span {
+    color: var(--shiki-dark);
+  }
+  /* Keeps right-to-left strings from reordering the punctuation around them. */
+  .code-block .line > span {
+    unicode-bidi: isolate;
+  }
+}

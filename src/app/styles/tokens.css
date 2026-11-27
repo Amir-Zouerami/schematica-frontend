@@ -1,0 +1,93 @@
+/* Porcelain: white and black ink, with a matching dark mode. */
+:root {
+  color-scheme: light;
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --sunk: #f4f4f2;
+  --field: #ffffff;
+  --line: #ececea;
+  --line-strong: #dededb;
+  --text: #3f3f46;
+  --strong: #0c0c0e;
+  --dim: #6f6f79;
+  --link: #2457f5;
+  --link-soft: #2457f514;
+  --chrome: #ffffffee;
+  --veil: #18181b55;
+  --dot: #dcdcd8;
+  --ok: #0f7d52;
+  --warn: #b45f06;
+  --danger: #c52a45;
+  --info: #2457c5;
+  --shadow: 0 1px 2px #0000000d, 0 4px 12px #0000000a;
+  --float: 0 2px 6px #0000000f, 0 24px 60px #0000001f;
+  --code-bg: #fafaf9;
+  --code-text: #24292e;
+  --code-key: #005cc5;
+  --code-string: #032f62;
+  --code-literal: #d73a49;
+
+  --get: #12865a;
+  --post: #c45f08;
+  --put: #2b65d9;
+  --patch: #7c48d6;
+  --delete: #c92f49;
+  --query: #ad2e86;
+  --options: #0c7f8d;
+  --head: #6f604f;
+  --trace: #52525b;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0e0e11;
+  --surface: #151519;
+  --sunk: #1d1d22;
+  --field: #111114;
+  --line: #26262c;
+  --line-strong: #34343c;
+  --text: #c6c6ce;
+  --strong: #f4f4f6;
+  --dim: #92929e;
+  --link: #7d9bff;
+  --link-soft: #6c8dff24;
+  --chrome: #19191eee;
+  --veil: #000000a6;
+  --dot: #2a2a31;
+  --ok: #3fc08a;
+  --warn: #e0a13c;
+  --danger: #ee6b80;
+  --info: #6b9dff;
+  --shadow: 0 1px 2px #0006, 0 6px 16px #0005;
+  --float: 0 24px 70px #000c;
+  --code-bg: #101013;
+  --code-text: #e1e4e8;
+  --code-key: #79b8ff;
+  --code-string: #9ecbff;
+  --code-literal: #f97583;
+}
+
+/* The names the component library uses, expressed in Porcelain. */
+:root,
+.dark {
+  --background: var(--bg);
+  --foreground: var(--strong);
+  --card: var(--surface);
+  --card-foreground: var(--strong);
+  --popover: var(--surface);
+  --popover-foreground: var(--strong);
+  --primary: var(--strong);
+  --primary-foreground: var(--bg);
+  --secondary: var(--sunk);
+  --secondary-foreground: var(--strong);
+  --muted: var(--sunk);
+  --muted-foreground: var(--dim);
+  --accent: var(--sunk);
+  --accent-foreground: var(--strong);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--line-strong);
+  --input: var(--line-strong);
+  --ring: var(--link);
+  --radius: 0.75rem;
+}

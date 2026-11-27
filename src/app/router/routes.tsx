@@ -8,7 +8,8 @@ import { ProjectLayout } from '@/widgets/project-layout/ProjectLayout';
 import { PageLoading } from '@/widgets/app-shell/PageLoading';
 
 const LoginPage = lazy(() => import('@/pages/login/LoginPage'));
-const ProjectsPage = lazy(() => import('@/pages/projects/ProjectsPage'));
+const UniversePage = lazy(() => import('@/pages/universe/UniversePage'));
+const RequestsPage = lazy(() => import('@/pages/requests/RequestsPage'));
 const ProjectDocsPage = lazy(() => import('@/pages/project-docs/ProjectDocsPage'));
 const ProjectEditorPage = lazy(() => import('@/pages/project-editor/ProjectEditorPage'));
 const ProjectImportsPage = lazy(() => import('@/pages/project-imports/ProjectImportsPage'));
@@ -29,10 +30,11 @@ export const appRouter = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      { path: routePaths.dashboard, element: withSuspense(<UniversePage />) },
+      { path: routePaths.projectRequests, element: withSuspense(<RequestsPage />) },
       {
         element: <AppShell />,
         children: [
-          { path: routePaths.dashboard, element: withSuspense(<ProjectsPage />) },
           {
             path: '/projects/:projectId',
             element: <ProjectLayout />,

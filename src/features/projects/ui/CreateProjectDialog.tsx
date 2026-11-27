@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { projectRoute } from '@/app/router/routeConfig';
@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from '@/shared/ui/dialog';
 
-export function CreateProjectDialog() {
+export function CreateProjectDialog({ trigger }: { trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -40,10 +40,12 @@ export function CreateProjectDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="size-4" />
-          New project
-        </Button>
+        {trigger ?? (
+          <Button>
+            <Plus className="size-4" />
+            New project
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

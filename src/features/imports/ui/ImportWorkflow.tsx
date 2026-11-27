@@ -88,7 +88,7 @@ export function ImportWorkflow({ projectId }: ImportWorkflowProps) {
 
   return (
     <div className="space-y-5">
-      <Card className="luma-subtle-panel">
+      <Card className="card-porcelain">
         <CardHeader>
           <CardTitle>Import a document</CardTitle>
           <CardDescription>
@@ -163,7 +163,7 @@ export function ImportWorkflow({ projectId }: ImportWorkflowProps) {
       </Card>
 
       {result !== undefined ? (
-        <Card className="luma-subtle-panel">
+        <Card className="card-porcelain">
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center gap-2" dir="auto">
               {result.summary.title}

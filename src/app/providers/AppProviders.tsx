@@ -12,7 +12,7 @@ interface AppProvidersProps {
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="dark" storageKey="schematica-theme">
+      <ThemeProvider defaultTheme="system" storageKey="schematica-theme">
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

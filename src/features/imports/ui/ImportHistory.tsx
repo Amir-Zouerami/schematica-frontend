@@ -15,7 +15,7 @@ export function ImportHistory({ projectId }: { projectId: string }) {
   });
 
   return (
-    <Card className="luma-subtle-panel">
+    <Card className="card-porcelain">
       <CardHeader>
         <CardTitle>History</CardTitle>
       </CardHeader>
