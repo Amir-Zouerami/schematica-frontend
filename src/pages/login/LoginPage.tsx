@@ -40,7 +40,6 @@ function LoginPage() {
             void navigate(destination, { replace: true });
           }}
         />
-        <p className="hint-text">No account? Ask whoever runs this Schematica for one.</p>
       </div>
     </main>
   );

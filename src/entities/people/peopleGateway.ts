@@ -1,7 +1,8 @@
 export interface Person {
   id: string;
   displayName: string;
-  email: string;
+  /** Null when the server does not show addresses to the signed-in person. */
+  email: string | null;
   active: boolean;
   hasPicture: boolean;
 }

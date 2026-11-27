@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react';
 import type { Session } from '@/entities/auth/authGateway';
 
 import { useGateways } from '@/entities/gateways/gateways';
+import { startExternalSignIn } from '@/features/auth/externalSignIn';
 import { describeError } from '@/shared/api/errors';
 
 export function SignInForm({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
@@ -60,7 +61,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn: (session: Session) => v
       {info.data?.auth.gitlabEnabled === true ? (
         <>
           <p className="divide">Or continue with</p>
-          <a className="button" href={auth.gitlabUrl()}>
+          <a className="button" href={auth.gitlabUrl()} onClick={startExternalSignIn}>
             Login with GitLab
           </a>
         </>

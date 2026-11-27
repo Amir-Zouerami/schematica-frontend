@@ -1,47 +1,54 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
+import { finishExternalSignIn, startedExternalSignIn } from '@/features/auth/externalSignIn';
 import { describeError } from '@/shared/api/errors';
 
 /** Reads the result of GitLab sign-in from the address fragment, which no server ever sees. */
 function readFragment() {
   const values = new URLSearchParams(window.location.hash.slice(1));
-  return {
-    token: values.get('token'),
-    expiresAt: values.get('expiresAt'),
-    error: values.get('error'),
-  };
+  const token = values.get('token');
+  const expiresAt = values.get('expiresAt');
+  const error = values.get('error');
+  if (token === null || expiresAt === null) {
+    return { session: null, error: error ?? 'No sign-in result was received.' };
+  }
+  return startedExternalSignIn()
+    ? { session: { token, expiresAt }, error: null }
+    : { session: null, error: 'This sign-in was not started here. Please try again.' };
 }
 
 function AuthCallbackPage() {
   const { auth } = useGateways();
   const signIn = useSessionStore((state) => state.signIn);
-  const signedIn = useSessionStore((state) => state.token !== null);
   const [result] = useState(readFragment);
-  const { token, expiresAt } = result;
+  const { session } = result;
+
+  useEffect(() => {
+    // The token must not stay in the address bar or the history.
+    window.history.replaceState(null, '', window.location.pathname);
+    finishExternalSignIn();
+  }, []);
 
   const profile = useQuery({
-    queryKey: ['auth', 'external', token],
+    queryKey: ['auth', 'external', session?.token],
     queryFn: async () => {
+      if (session === null) throw new Error('There is no sign-in to finish.');
       // The token has to be in the session before the profile can be asked for with it.
-      useSessionStore.setState({ token });
+      useSessionStore.setState({ token: session.token });
       const user = await auth.me();
-      signIn({ token: token ?? '', expiresAt: expiresAt ?? '', user });
-      window.history.replaceState(null, '', window.location.pathname);
+      signIn({ ...session, user });
       return user;
     },
-    enabled: token !== null,
+    enabled: session !== null,
     retry: false,
   });
 
-  if (signedIn && profile.isSuccess) return <Navigate to="/" replace />;
-  const failure =
-    result.error ??
-    (token === null ? 'No sign-in result was received.' : null) ??
-    (profile.isError ? describeError(profile.error) : null);
+  if (profile.isSuccess) return <Navigate to="/" replace />;
+  const failure = result.error ?? (profile.isError ? describeError(profile.error) : null);
 
   return (
     <main className="login">

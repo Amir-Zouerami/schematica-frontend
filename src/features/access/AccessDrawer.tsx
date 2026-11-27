@@ -73,7 +73,10 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
   const userOptions = (taken: readonly string[]) =>
     users
       .filter((entry) => entry.active && !taken.includes(entry.id))
-      .map((entry) => ({ id: entry.id, label: `${entry.displayName} · ${entry.email}` }));
+      .map((entry) => ({
+        id: entry.id,
+        label: entry.email === null ? entry.displayName : `${entry.displayName} · ${entry.email}`,
+      }));
   const teamName = (teamId: string) =>
     teams.data?.find((team) => team.id === teamId)?.name ?? 'Unknown team';
 

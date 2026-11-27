@@ -8,7 +8,7 @@ import { teamSchema } from '@/entities/people/teamSchema';
 const personSchema: z.ZodType<Person> = z.object({
   id: z.string(),
   displayName: z.string(),
-  email: z.string(),
+  email: z.string().nullable(),
   active: z.boolean(),
   hasPicture: z.boolean(),
 });
