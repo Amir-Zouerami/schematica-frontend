@@ -2,8 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiRequest } from '@/entities/api-document/model/types';
 
-import { documentQuery, type ProjectDocument } from '@/entities/api-document/api/documentApi';
-import { deleteOperation } from '@/features/request-editor/api/requestApi';
+import { documentQuery, type ProjectDocument } from '@/entities/api-document/documentQuery';
+import { useGateways } from '@/entities/gateways/gateways';
 import { describeError, isStaleWrite } from '@/shared/api/errors';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
 import { PathText } from '@/shared/ui/porcelain/PathText';
@@ -19,11 +19,12 @@ interface DeleteRequestDialogProps {
 
 export function DeleteRequestDialog(props: DeleteRequestDialogProps) {
   const client = useQueryClient();
+  const { documents } = useGateways();
   const { request, projectId } = props;
-  const key = documentQuery(projectId).queryKey;
+  const key = documentQuery(documents, projectId).queryKey;
 
   const remove = useMutation({
-    mutationFn: () => deleteOperation(projectId, props.document.etag, request),
+    mutationFn: () => documents.deleteOperation(projectId, props.document.etag, request),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: key });
       toast('Request deleted');

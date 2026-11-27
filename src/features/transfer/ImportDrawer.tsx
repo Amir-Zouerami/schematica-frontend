@@ -1,0 +1,220 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+
+import { useGateways } from '@/entities/gateways/gateways';
+import {
+  type ChangeCounts,
+  importFormats,
+  type ImportPreview,
+} from '@/entities/transfer/transferGateway';
+import { FindingsReport } from '@/features/transfer/FindingsReport';
+import { guessFormat, importFormatLabels } from '@/features/transfer/formats';
+import { isStaleWrite } from '@/shared/api/errors';
+import { formatDateTime } from '@/shared/lib/formatDate';
+import { Drawer } from '@/shared/ui/porcelain/Drawer';
+import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
+import { toast } from '@/shared/ui/porcelain/toast';
+
+const countColumns = ['added', 'changed', 'removed', 'unchanged'] as const;
+
+function Changes({ summary }: { summary: ImportPreview['diff']['summary'] }) {
+  const rows: readonly [string, ChangeCounts][] = [
+    ['Paths', summary.pathChanges],
+    ['Operations', summary.operationChanges],
+    ['Schemas', summary.schemaChanges],
+  ];
+  return (
+    <table className="data-table data-table-tight">
+      <caption className="sr-only">Changes compared with the current document</caption>
+      <thead>
+        <tr>
+          <th />
+          {countColumns.map((column) => (
+            <th key={column}>{column}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, counts]) => (
+          <tr key={label}>
+            <th scope="row">{label}</th>
+            {countColumns.map((column) => (
+              <td key={column}>{counts[column]}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function ImportDrawer({ projectId, onClose }: { projectId: string; onClose: () => void }) {
+  const { transfer } = useGateways();
+  const client = useQueryClient();
+  const [format, setFormat] = useState<(typeof importFormats)[number]>('openapi-yaml');
+  const [content, setContent] = useState('');
+  const [mode, setMode] = useState<'replace' | 'merge'>('replace');
+  const history = useQuery({
+    queryKey: ['imports', projectId],
+    queryFn: ({ signal }) => transfer.imports(projectId, signal),
+  });
+  const preview = useMutation({ mutationFn: () => transfer.preview(projectId, format, content) });
+  const apply = useMutation({
+    mutationFn: (result: ImportPreview) =>
+      transfer.apply(
+        projectId,
+        result.importJobId,
+        result.diff.summary.applyPreconditionEtag,
+        mode,
+      ),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ['api-document', projectId] });
+      await client.invalidateQueries({ queryKey: ['imports', projectId] });
+      await client.invalidateQueries({ queryKey: ['activity', projectId] });
+      toast('Import applied');
+      onClose();
+    },
+  });
+
+  /** A preview describes one input; changing the input makes it meaningless. */
+  const restart = () => {
+    preview.reset();
+    apply.reset();
+  };
+  const load = async (file: File) => {
+    const text = await file.text();
+    setContent(text);
+    setFormat(guessFormat(file.name, text) ?? format);
+    restart();
+  };
+  const result = preview.data;
+  const blocked = result?.warnings.some((finding) => finding.category === 'structure') === true;
+
+  return (
+    <Drawer title="Import" onClose={onClose}>
+      <div className="stack">
+        <label className="labelled">
+          Format
+          <select
+            className="control"
+            value={format}
+            onChange={(event) => {
+              setFormat(importFormats.find((value) => value === event.target.value) ?? format);
+              restart();
+            }}
+          >
+            {importFormats.map((value) => (
+              <option key={value} value={value}>
+                {importFormatLabels[value]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="button self-start">
+          Choose file
+          <input
+            type="file"
+            accept=".yaml,.yml,.json,.txt,.sh"
+            className="sr-only"
+            aria-label="Choose a file to import"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file !== undefined) void load(file);
+              event.target.value = '';
+            }}
+          />
+        </label>
+        <label className="labelled">
+          Content
+          <textarea
+            className="control control-code"
+            rows={9}
+            dir="auto"
+            spellCheck={false}
+            placeholder="Paste a document, a collection or a cURL command."
+            value={content}
+            onChange={(event) => {
+              setContent(event.target.value);
+              restart();
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          className="button button-main"
+          disabled={content.trim() === '' || preview.isPending}
+          onClick={() => preview.mutate()}
+        >
+          {preview.isPending ? 'Checking…' : 'Preview import'}
+        </button>
+        <ErrorText errors={[preview.error]} />
+
+        {result === undefined ? null : (
+          <section className="inline-form">
+            <p>
+              <bdi className="font-semibold">{result.summary.title}</bdi> v{result.summary.version}{' '}
+              · {result.summary.operationCount} requests
+            </p>
+            {result.diff.summary.hasCurrentDocument ? (
+              <>
+                <Changes summary={result.diff.summary} />
+                {mode === 'merge' ? (
+                  <p className="hint-text">Merging keeps what the file does not mention.</p>
+                ) : null}
+                <label className="labelled">
+                  When applying
+                  <select
+                    className="control control-small"
+                    value={mode}
+                    onChange={(event) =>
+                      setMode(event.target.value === 'merge' ? 'merge' : 'replace')
+                    }
+                  >
+                    <option value="replace">Replace the current document</option>
+                    <option value="merge">Merge into the current document</option>
+                  </select>
+                </label>
+              </>
+            ) : (
+              <p className="hint-text">This is the first document for the project.</p>
+            )}
+            <FindingsReport findings={result.warnings} />
+            {isStaleWrite(apply.error) ? (
+              <p className="error-text">
+                The document changed since this preview. Preview it again.
+              </p>
+            ) : (
+              <ErrorText errors={[apply.error]} />
+            )}
+            <button
+              type="button"
+              className="button button-main"
+              disabled={apply.isPending || blocked}
+              onClick={() => apply.mutate(result)}
+            >
+              Apply import
+            </button>
+          </section>
+        )}
+
+        <section>
+          <h3 className="section-title">History</h3>
+          <ErrorText errors={[history.error]} />
+          {history.data?.length === 0 ? <p className="hint-text">Nothing imported yet.</p> : null}
+          {history.data?.map((job) => (
+            <div key={job.id} className="member">
+              <span className="member-name">
+                <bdi className="font-semibold">{job.summary.title}</bdi> v{job.summary.version}
+                <span className="hint-text block">
+                  {importFormatLabels[job.sourceFormat]} · {formatDateTime(job.createdAt)} ·{' '}
+                  {job.warningCount} findings
+                </span>
+              </span>
+              <span className="tag">{job.status}</span>
+            </div>
+          ))}
+        </section>
+      </div>
+    </Drawer>
+  );
+}

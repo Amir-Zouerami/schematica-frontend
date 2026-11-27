@@ -17,6 +17,37 @@ const browserGlobals = {
   window: 'readonly',
 };
 
+/** Layers from the bottom up. Each may import its own and the ones below it. */
+const layers = ['shared', 'entities', 'features', 'widgets', 'pages', 'app'];
+
+const boundaries = layers.slice(0, -1).map((layer, index) => ({
+  files: [`src/${layer}/**/*.{ts,tsx}`],
+  // Tests may build the real implementation they are testing.
+  ignores: ['**/*.test.{ts,tsx}'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: layers.slice(index + 1).map((above) => `@/${above}/**`),
+            message: `${layer} must not depend on a layer above it.`,
+          },
+          {
+            group: ['@/entities/*/http*', '@/shared/api/fetchHttpClient'],
+            message: 'Depend on the interface; only app/ chooses implementations.',
+          },
+          { group: ['../*'], message: 'Use the @/ alias.' },
+        ],
+      },
+    ],
+    'no-restricted-globals': [
+      'error',
+      { name: 'fetch', message: 'Go through the HttpClient interface.' },
+    ],
+  },
+}));
+
 export default tseslint.config(
   {
     ignores: ['dist', 'node_modules'],
@@ -52,14 +83,20 @@ export default tseslint.config(
     },
   },
   {
-    // shadcn components export their style variants next to the component, and the route table
-    // declares lazy page constants; neither is a component module that hot reload could preserve.
+    // The dropdown menu re-exports Radix parts, and the route table declares lazy page constants;
+    // neither is a component module that hot reload could preserve.
     files: ['src/shared/ui/**', 'src/app/router/routes.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
     files: ['*.config.{js,ts,mjs}'],
     ...tseslint.configs.disableTypeChecked,
+  },
+  ...boundaries,
+  {
+    // The one place that speaks HTTP.
+    files: ['src/shared/api/fetchHttpClient.ts'],
+    rules: { 'no-restricted-globals': 'off' },
   },
   {
     // Every import and export is kept in one predictable order; `eslint --fix` applies it.

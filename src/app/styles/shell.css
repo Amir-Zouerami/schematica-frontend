@@ -178,3 +178,38 @@
     border-radius: 50%;
   }
 }
+
+@layer components {
+  .login {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    padding: 20px;
+  }
+  .login-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: min(400px, 100%);
+    padding: 30px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--float);
+  }
+  .divide {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--dim);
+    font-size: 0.84em;
+  }
+  .divide::before,
+  .divide::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--line);
+  }
+}

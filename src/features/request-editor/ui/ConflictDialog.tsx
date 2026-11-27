@@ -1,6 +1,7 @@
 import type { RequestDraft } from '@/entities/api-document/draft/types';
 
 import { statusLabels } from '@/entities/api-document/model/labels';
+import { LastUpdate } from '@/entities/document/LastUpdate';
 import { Modal } from '@/shared/ui/porcelain/Modal';
 
 const rows: readonly [string, (draft: RequestDraft) => string][] = [
@@ -14,6 +15,7 @@ const rows: readonly [string, (draft: RequestDraft) => string][] = [
 ];
 
 interface ConflictDialogProps {
+  projectId: string;
   mine: RequestDraft;
   /** Null when someone deleted or moved the request. */
   theirs: RequestDraft | null;
@@ -22,12 +24,13 @@ interface ConflictDialogProps {
   onKeepMine: () => void;
 }
 
-export function ConflictDialog({ mine, theirs, ...actions }: ConflictDialogProps) {
+export function ConflictDialog({ projectId, mine, theirs, ...actions }: ConflictDialogProps) {
   const differences = theirs === null ? [] : rows.filter(([, read]) => read(mine) !== read(theirs));
   return (
     <Modal size="wide" title="Someone else saved this request" onClose={actions.onReview}>
       <div className="modal-body">
         <p>Nothing was overwritten, and your changes are still in the form.</p>
+        <LastUpdate projectId={projectId} />
         {theirs === null ? (
           <p className="mt-3">The request was removed or moved while you were editing.</p>
         ) : differences.length === 0 ? (

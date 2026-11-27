@@ -6,15 +6,15 @@ Each stage ends with typecheck, lint, tests and a browser run against the real A
 
 ## Stages
 
-| Stage | Contents | State |
-|---|---|---|
-| 1. Document model | Document to requests; cURL, fetch, axios, TypeScript, schema | Done |
-| 2. Shell | Porcelain tokens, light and dark, project circles, dock, account menu | Done |
-| 3. Reading requests | Map and List by tag, Request and Response tabs | Done |
-| 4. Writing requests | cURL or form, edit, delete, status, conflicts, `QUERY`, several responses per code | Done |
-| 5. Around a request | Notes, history and restore, edit locks, notifications, changelog | Done |
-| 6. Around a project | Schemas, environments, import, export, raw editor, access, project settings | Not started |
-| 7. Administration | Users, teams, audit trail, profile pictures, GitLab sign-in | Not started |
+| Stage               | Contents                                                                           | State       |
+| ------------------- | ---------------------------------------------------------------------------------- | ----------- |
+| 1. Document model   | Document to requests; cURL, fetch, axios, TypeScript, schema                       | Done        |
+| 2. Shell            | Porcelain tokens, light and dark, project circles, dock, account menu              | Done        |
+| 3. Reading requests | Map and List by tag, Request and Response tabs                                     | Done        |
+| 4. Writing requests | cURL or form, edit, delete, status, conflicts, `QUERY`, several responses per code | Done        |
+| 5. Around a request | Notes, history and restore, edit locks, notifications, changelog                   | Done        |
+| 6. Around a project | Schemas, environments, import, export, raw editor, access, project settings        | Not started |
+| 7. Administration   | Users, teams, audit trail, profile pictures, GitLab sign-in                        | Not started |
 
 Until stage 6, the dock still opens the earlier Docs, Editor, Import, Export and Settings screens.
 The earlier Admin screen covers the user list.

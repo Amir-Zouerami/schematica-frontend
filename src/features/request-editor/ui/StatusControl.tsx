@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { documentQuery, type ProjectDocument } from '@/entities/api-document/api/documentApi';
+import { documentQuery, type ProjectDocument } from '@/entities/api-document/documentQuery';
 import { readDraft } from '@/entities/api-document/draft/readDraft';
 import { writeOperation } from '@/entities/api-document/draft/writeOperation';
 import { statusLabels } from '@/entities/api-document/model/labels';
 import { type ApiRequest, requestStatuses } from '@/entities/api-document/model/types';
-import { updateOperation } from '@/features/request-editor/api/requestApi';
+import { useGateways } from '@/entities/gateways/gateways';
 import { describeError, isStaleWrite } from '@/shared/api/errors';
 import { toast } from '@/shared/ui/porcelain/toast';
 
@@ -16,19 +16,20 @@ export function StatusControl(props: {
   request: ApiRequest;
 }) {
   const client = useQueryClient();
+  const { documents } = useGateways();
   const { projectId, document, request } = props;
-  const query = documentQuery(projectId);
+  const query = documentQuery(documents, projectId);
 
   const change = useMutation({
     mutationFn: async (status: ApiRequest['status']) => {
-      const draft = readDraft(document.raw, request);
+      const draft = readDraft(document.document, request);
       const original = { draft, method: request.method, path: request.path };
       const operation = writeOperation({
-        document: document.raw,
+        document: document.document,
         draft: { ...draft, status },
         original,
       });
-      await updateOperation(projectId, document.etag, request, request, operation);
+      await documents.updateOperation(projectId, document.etag, request, request, operation);
     },
     onSuccess: (_, status) => toast(`Status: ${statusLabels[status]}`),
     onError: (error) =>

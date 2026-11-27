@@ -1,0 +1,88 @@
+import { z } from 'zod';
+
+import type {
+  AdminGateway,
+  AuditEvent,
+  Backup,
+  IntegrityReport,
+} from '@/entities/administration/adminGateway';
+import type { HttpClient } from '@/shared/api/httpClient';
+
+import { userSchema } from '@/entities/auth/userSchema';
+import { teamSchema } from '@/entities/people/teamSchema';
+import { pageMetaSchema } from '@/shared/api/pageSchema';
+
+const auditSchema: z.ZodType<AuditEvent> = z.object({
+  id: z.string(),
+  projectId: z.string().nullable(),
+  action: z.string(),
+  actor: z.object({ id: z.string().optional(), displayName: z.string().optional() }),
+  subject: z.object({ type: z.string(), id: z.string().optional() }),
+  summary: z.string(),
+  metadata: z.record(z.string(), z.unknown()),
+  occurredAt: z.string(),
+});
+
+const integritySchema: z.ZodType<IntegrityReport> = z.object({
+  checkedAt: z.string(),
+  valid: z.boolean(),
+  provider: z.string(),
+  recordCount: z.number(),
+  schemaVersion: z.number(),
+  issues: z.array(z.object({ code: z.string(), message: z.string() })),
+});
+
+const backupSchema: z.ZodType<Backup> = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  sizeBytes: z.number(),
+});
+
+export function createHttpAdminGateway(http: HttpClient): AdminGateway {
+  return {
+    users: async (signal) =>
+      (await http.read('/admin/users', z.object({ items: z.array(userSchema) }), { signal })).data
+        .items,
+    createUser: async (input) =>
+      (await http.read('/admin/users', userSchema, { method: 'POST', body: { ...input } })).data,
+    updateUser: async (userId, change) => {
+      await http.send(`/admin/users/${userId}`, { method: 'PATCH', body: { ...change } });
+    },
+    resetPassword: async (userId, password) => {
+      await http.send(`/admin/users/${userId}/password`, { method: 'PUT', body: { password } });
+    },
+    setPicture: async (userId, data) => {
+      await http.send(`/admin/users/${userId}/picture`, { method: 'PUT', body: { data } });
+    },
+    createTeam: async (input) =>
+      (await http.read('/admin/teams', teamSchema, { method: 'POST', body: { ...input } })).data,
+    updateTeam: async (teamId, change) => {
+      await http.send(`/admin/teams/${teamId}`, { method: 'PATCH', body: { ...change } });
+    },
+    deleteTeam: async (teamId) => {
+      await http.send(`/admin/teams/${teamId}`, { method: 'DELETE' });
+    },
+    auditEvents: async (page, filter, signal) =>
+      (
+        await http.read(
+          '/admin/audit-events',
+          z.object({ items: z.array(auditSchema), meta: pageMetaSchema }),
+          { query: { page, pageSize: 20, ...filter }, signal },
+        )
+      ).data,
+    integrity: async (signal) =>
+      (await http.read('/admin/state/integrity', integritySchema, { signal })).data,
+    backups: async (signal) =>
+      (
+        await http.read('/admin/state/backups', z.object({ backups: z.array(backupSchema) }), {
+          signal,
+        })
+      ).data.backups,
+    createBackup: async () => {
+      await http.send('/admin/state/backups', { method: 'POST' });
+    },
+    pruneSessions: async () => {
+      await http.send('/admin/maintenance/prune-sessions', { method: 'POST' });
+    },
+  };
+}

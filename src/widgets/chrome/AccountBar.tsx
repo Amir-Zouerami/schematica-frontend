@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
-import { UserMenu } from '@/features/auth/ui/UserMenu';
+import { AccountMenu } from '@/features/account/AccountMenu';
 
 export function AccountBar({ children }: { children?: ReactNode }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -19,7 +19,7 @@ export function AccountBar({ children }: { children?: ReactNode }) {
       >
         {dark ? <Sun /> : <Moon />}
       </button>
-      <UserMenu />
+      <AccountMenu />
     </div>
   );
 }

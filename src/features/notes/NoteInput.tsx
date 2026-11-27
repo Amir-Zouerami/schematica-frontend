@@ -1,26 +1,29 @@
 import { useState } from 'react';
 
-import { initials } from '@/shared/lib/initials';
+import type { Person } from '@/entities/people/peopleGateway';
+
+import { Avatar } from '@/entities/people/Avatar';
+import { mentionHandle, typedMention } from '@/shared/lib/mentions';
 import { Markdown } from '@/shared/ui/markdown';
 import { Segmented } from '@/shared/ui/porcelain/Segmented';
 
-const mention = /(^|\s)@([\p{L}\p{N}_]{2,})$/u;
-
 interface NoteInputProps {
   value: string;
-  /** Names that can be mentioned. */
-  people: readonly string[];
+  /** Who can be mentioned. */
+  people: readonly Person[];
   onChange: (value: string) => void;
 }
 
 /** Markdown with a preview, and a list of people while an @name is being typed. */
 export function NoteInput({ value, people, onChange }: NoteInputProps) {
   const [view, setView] = useState<'write' | 'preview'>('write');
-  const typed = mention.exec(value)?.[2]?.toLocaleLowerCase();
+  const typed = typedMention.exec(value)?.[2]?.toLocaleLowerCase();
   const matches =
     typed === undefined
       ? []
-      : people.filter((name) => name.toLocaleLowerCase().includes(typed)).slice(0, 6);
+      : people
+          .filter((person) => mentionHandle(person.displayName).toLocaleLowerCase().includes(typed))
+          .slice(0, 6);
 
   return (
     <div className="flex flex-col gap-2">
@@ -55,19 +58,19 @@ export function NoteInput({ value, people, onChange }: NoteInputProps) {
       {typed === undefined || view !== 'write' ? null : (
         <div className="mentions" role="listbox" aria-label="People">
           {matches.length === 0 ? <p className="hint-text">No one by that name.</p> : null}
-          {matches.map((name) => (
+          {matches.map((person) => (
             <button
-              key={name}
+              key={person.id}
               type="button"
               role="option"
               aria-selected="false"
               className="picker-option items-center"
               onClick={() =>
-                onChange(value.replace(mention, `$1@${name.split(/\s+/)[0] ?? name} `))
+                onChange(value.replace(typedMention, `$1@${mentionHandle(person.displayName)} `))
               }
             >
-              <span className="avatar">{initials(name)}</span>
-              <bdi>{name}</bdi>
+              <Avatar userId={person.id} name={person.displayName} />
+              <bdi>{person.displayName}</bdi>
             </button>
           ))}
         </div>

@@ -1,0 +1,52 @@
+import { z } from 'zod';
+
+import type { Project, ProjectGateway, ProjectInput } from '@/entities/project/projectGateway';
+
+import { type HttpClient, ifMatch } from '@/shared/api/httpClient';
+import { pageMetaSchema } from '@/shared/api/pageSchema';
+
+const projectSchema: z.ZodType<Project> = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  validation: z.object({ lintPolicy: z.enum(['off', 'warn', 'strict']) }),
+  links: z.array(z.object({ name: z.string(), url: z.string() })),
+  etag: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+const bodyOf = (input: ProjectInput) => ({
+  name: input.name.trim(),
+  description: input.description.trim(),
+  validation: { ...input.validation },
+  links: input.links.map((link) => ({ ...link })),
+});
+
+export function createHttpProjectGateway(http: HttpClient): ProjectGateway {
+  return {
+    list: async (page, scope, signal) =>
+      (
+        await http.read(
+          '/projects',
+          z.object({ items: z.array(projectSchema), meta: pageMetaSchema }),
+          { query: { page, pageSize: 12, scope }, signal },
+        )
+      ).data,
+    get: async (projectId, signal) =>
+      (await http.read(`/projects/${projectId}`, projectSchema, { signal })).data,
+    create: async (input) =>
+      (await http.read('/projects', projectSchema, { method: 'POST', body: bodyOf(input) })).data,
+    update: async (projectId, etag, input) =>
+      (
+        await http.read(`/projects/${projectId}`, projectSchema, {
+          method: 'PATCH',
+          body: bodyOf(input),
+          headers: ifMatch(etag),
+        })
+      ).data,
+    remove: async (projectId) => {
+      await http.send(`/projects/${projectId}`, { method: 'DELETE' });
+    },
+  };
+}

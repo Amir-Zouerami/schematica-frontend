@@ -2,7 +2,9 @@ import { z } from 'zod';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { type User, userSchema } from '@/features/auth/api/authSchemas';
+import type { User } from '@/entities/auth/authGateway';
+
+import { userSchema } from '@/entities/auth/userSchema';
 
 const persistedSessionSchema = z.object({
   token: z.string().nullable(),
@@ -45,7 +47,3 @@ export const useSessionStore = create<SessionState>()(
     },
   ),
 );
-
-export function isSignedIn() {
-  return useSessionStore.getState().token !== null;
-}

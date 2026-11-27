@@ -2,68 +2,61 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useState } from 'react';
 
+import type { Note, RequestTarget } from '@/entities/collaboration/collaborationGateway';
+
+import { useProjectPeople } from '@/entities/access/useProjectAccess';
+import { useGateways } from '@/entities/gateways/gateways';
+import { Avatar } from '@/entities/people/Avatar';
 import { useSessionStore } from '@/entities/session/sessionStore';
-import { listMembers, memberKeys } from '@/features/members/api/memberApi';
 import { NoteInput } from '@/features/notes/NoteInput';
-import {
-  addNote,
-  deleteNote,
-  editNote,
-  type Note,
-  notesQuery,
-  type NoteTarget,
-} from '@/features/notes/notesApi';
+import { notesQuery } from '@/features/notes/notesQuery';
 import { describeError } from '@/shared/api/errors';
 import { formatDate } from '@/shared/lib/formatDate';
-import { initials } from '@/shared/lib/initials';
+import { emphasiseMentions } from '@/shared/lib/mentions';
 import { Markdown } from '@/shared/ui/markdown';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
 import { toast } from '@/shared/ui/porcelain/toast';
 
-const withMentions = (text: string) => text.replace(/(^|\s)@([\p{L}\p{N}_]+)/gu, '$1**@$2**');
-
 interface NotesTabProps {
   projectId: string;
-  target: NoteTarget;
+  target: RequestTarget;
   /** Editors may remove anyone's note. */
   canModerate: boolean;
 }
 
 export function NotesTab({ projectId, target, canModerate }: NotesTabProps) {
+  const { collaboration } = useGateways();
   const client = useQueryClient();
   const userId = useSessionStore((state) => state.user?.id);
-  const query = notesQuery(projectId, target);
+  const query = notesQuery(collaboration, projectId, target);
   const notes = useQuery(query);
-  const members = useQuery({
-    queryKey: memberKeys.members(projectId),
-    queryFn: ({ signal }) => listMembers(projectId, signal),
-  });
   const [text, setText] = useState('');
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const [deleting, setDeleting] = useState<Note | null>(null);
   const [maximized, setMaximized] = useState(false);
-  const people = (members.data ?? []).flatMap((member) => member.displayName ?? []);
+  const people = useProjectPeople(projectId);
 
   const refresh = (message: string) => async () => {
     await client.invalidateQueries({ queryKey: query.queryKey });
     toast(message);
   };
   const add = useMutation({
-    mutationFn: () => addNote(projectId, target, text),
+    mutationFn: () => collaboration.addNote(projectId, target, text),
     onSuccess: async () => {
       setText('');
       await refresh('Note added')();
     },
   });
   const edit = useMutation({
-    mutationFn: ({ id, text: body }: { id: string; text: string }) => editNote(projectId, id, body),
+    mutationFn: ({ id, text: body }: { id: string; text: string }) =>
+      collaboration.editNote(projectId, id, body),
     onSuccess: async () => {
       setEditing(null);
       await refresh('Note updated')();
     },
   });
   const remove = useMutation({
-    mutationFn: (id: string) => deleteNote(projectId, id),
+    mutationFn: (id: string) => collaboration.deleteNote(projectId, id),
     onSuccess: async () => {
       setDeleting(null);
       await refresh('Note deleted')();
@@ -114,10 +107,10 @@ export function NotesTab({ projectId, target, canModerate }: NotesTabProps) {
               </div>
             </>
           ) : (
-            <Markdown text={withMentions(note.body)} />
+            <Markdown text={emphasiseMentions(note.body)} />
           )}
           <footer>
-            <span className="avatar">{initials(note.author.displayName)}</span>
+            <Avatar userId={note.author.userId} name={note.author.displayName} />
             <b>
               <bdi>{note.author.displayName}</bdi>
             </b>

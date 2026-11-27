@@ -1,30 +1,17 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { z } from 'zod';
 
 import type { ApiRequest } from '@/entities/api-document/model/types';
+import type { Activity } from '@/entities/collaboration/collaborationGateway';
 
-import { documentQuery, type ProjectDocument } from '@/entities/api-document/api/documentApi';
+import { documentQuery, type ProjectDocument } from '@/entities/api-document/documentQuery';
 import { rawOperationOf } from '@/entities/api-document/draft/readDraft';
-import {
-  type Activity,
-  activityQuery,
-  concernsRequest,
-  revisionOf,
-} from '@/features/activity/activityApi';
+import { useGateways } from '@/entities/gateways/gateways';
+import { activityQuery, concernsRequest, revisionOf } from '@/features/activity/activity';
 import { ChangelogList } from '@/features/activity/ChangelogList';
-import { updateOperation } from '@/features/request-editor/api/requestApi';
-import { requestValidated } from '@/shared/api/apiClient';
 import { describeError, isStaleWrite } from '@/shared/api/errors';
-import { isJsonValue, type JsonObject } from '@/shared/types/json';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
 import { toast } from '@/shared/ui/porcelain/toast';
-
-const revisionSchema = z.object({
-  document: z.custom<JsonObject>(
-    (value) => typeof value === 'object' && value !== null && isJsonValue(value),
-  ),
-});
 
 interface HistoryTabProps {
   projectId: string;
@@ -35,9 +22,10 @@ interface HistoryTabProps {
 
 /** What happened to this request, with the option to bring an earlier version of it back. */
 export function HistoryTab({ projectId, document, request, canEdit }: HistoryTabProps) {
+  const { collaboration, documents } = useGateways();
   const client = useQueryClient();
   const [restoring, setRestoring] = useState<number | null>(null);
-  const activity = useInfiniteQuery(activityQuery(projectId));
+  const activity = useInfiniteQuery(activityQuery(collaboration, projectId));
   const events = (activity.data?.pages.flatMap((page) => page.items) ?? []).filter((event) =>
     concernsRequest(event, request.method, request.path),
   );
@@ -45,23 +33,23 @@ export function HistoryTab({ projectId, document, request, canEdit }: HistoryTab
   const restore = useMutation({
     // Only this request is brought back; the rest of the document stays as it is now.
     mutationFn: async (revision: number) => {
-      const { data } = await requestValidated(
-        `/projects/${projectId}/api-document/revisions/${revision}`,
-        revisionSchema,
-      );
-      const operation = rawOperationOf(data.document, request.method, request.path);
+      const earlier = await documents.revision(projectId, revision);
+      const operation = rawOperationOf(earlier, request.method, request.path);
       if (Object.keys(operation).length === 0) {
         throw new Error('That revision does not contain this request at its current path.');
       }
-      await updateOperation(projectId, document.etag, request, request, operation);
+      await documents.updateOperation(projectId, document.etag, request, request, operation);
     },
     onSuccess: async (_, revision) => {
       setRestoring(null);
-      await client.invalidateQueries({ queryKey: documentQuery(projectId).queryKey });
-      await client.invalidateQueries({ queryKey: activityQuery(projectId).queryKey });
+      await client.invalidateQueries({ queryKey: documentQuery(documents, projectId).queryKey });
+      await client.invalidateQueries({
+        queryKey: activityQuery(collaboration, projectId).queryKey,
+      });
       toast(`Restored revision ${revision}`);
     },
-    onError: () => client.invalidateQueries({ queryKey: documentQuery(projectId).queryKey }),
+    onError: () =>
+      client.invalidateQueries({ queryKey: documentQuery(documents, projectId).queryKey }),
   });
 
   const restoreButton = (event: Activity) => {

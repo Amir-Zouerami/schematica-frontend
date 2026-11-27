@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { ProjectDocument } from '@/entities/api-document/api/documentApi';
+import type { ProjectDocument } from '@/entities/api-document/documentQuery';
 import type { RequestDraft } from '@/entities/api-document/draft/types';
 import type { ApiRequest } from '@/entities/api-document/model/types';
 
@@ -10,6 +10,7 @@ import { findProblem } from '@/entities/api-document/draft/problems';
 import { emptyDraft, readDraft } from '@/entities/api-document/draft/readDraft';
 import { same } from '@/entities/api-document/draft/writeOperation';
 import { requestKey } from '@/entities/api-document/model/readDocument';
+import { useGateways } from '@/entities/gateways/gateways';
 import { useEditLock } from '@/features/collaboration/locks';
 import {
   operationSnapshot,
@@ -43,7 +44,7 @@ interface EditorDialogProps {
 
 function startingPoint(document: ProjectDocument | null, request: ApiRequest | null) {
   if (document === null || request === null) return { draft: emptyDraft(), original: null };
-  const draft = readDraft(document.raw, request);
+  const draft = readDraft(document.document, request);
   const at = { method: request.method, path: request.path };
   const original: Original = { ...at, draft, operation: operationSnapshot(document, at) };
   return { draft, original };
@@ -51,6 +52,7 @@ function startingPoint(document: ProjectDocument | null, request: ApiRequest | n
 
 export function EditorDialog(props: EditorDialogProps) {
   const client = useQueryClient();
+  const { documents, transfer } = useGateways();
   // Read once: a refetch in the background must not replace what is being typed.
   const [start, setStart] = useState(() => startingPoint(props.document, props.request));
   const [draft, setDraft] = useState<RequestDraft>(start.draft);
@@ -63,13 +65,15 @@ export function EditorDialog(props: EditorDialogProps) {
   const [conflict, setConflict] = useState<ProjectDocument | null>(null);
   const { original } = start;
   const requests = props.document?.model.requests ?? [];
-  const raw = props.document?.raw ?? {};
+  const raw = props.document?.document ?? {};
   const lockWarning = useEditLock(props.projectId, original);
 
   const save = useMutation({
     mutationFn: (input: { draft: RequestDraft; original: Original | null }) =>
       saveRequest({
         client,
+        documents,
+        transfer,
         projectId: props.projectId,
         projectName: props.projectName,
         ...input,
@@ -263,8 +267,9 @@ export function EditorDialog(props: EditorDialogProps) {
       </Modal>
       {conflict === null ? null : (
         <ConflictDialog
+          projectId={props.projectId}
           mine={draft}
-          theirs={theirsRequest === undefined ? null : readDraft(conflict.raw, theirsRequest)}
+          theirs={theirsRequest === undefined ? null : readDraft(conflict.document, theirsRequest)}
           onReview={() => setConflict(null)}
           onTakeTheirs={takeTheirs}
           onKeepMine={keepMine}

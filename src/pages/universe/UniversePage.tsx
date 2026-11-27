@@ -1,17 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
-import { MoreHorizontal, Plus, Shield } from 'lucide-react';
+import { MoreHorizontal, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
-import { projectRoute } from '@/app/router/routeConfig';
+import type { Project, ProjectScope } from '@/entities/project/projectGateway';
+
+import { readDocument } from '@/entities/api-document/model/readDocument';
+import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
-import { PendingInvitations } from '@/features/invitations/ui/PendingInvitations';
-import { listProjects, projectKeys } from '@/features/projects/api/projectApi';
-import { CreateProjectDialog } from '@/features/projects/ui/CreateProjectDialog';
+import { PendingInvitations } from '@/features/access/PendingInvitations';
+import { InboxBell } from '@/features/notifications/InboxBell';
+import { ProjectModal } from '@/features/projects/ProjectModal';
 import { orbStyle } from '@/pages/universe/orbLayout';
-import { describeError } from '@/shared/api/errors';
 import { formatDate } from '@/shared/lib/formatDate';
-import { Alert } from '@/shared/ui/alert';
+import { projectRoute } from '@/shared/lib/projectRoute';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,32 +21,52 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
+import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
+import { Modal } from '@/shared/ui/porcelain/Modal';
 import { AccountBar } from '@/widgets/chrome/AccountBar';
 import { Brand } from '@/widgets/chrome/Brand';
 
 /** Every project as a circle. */
 function UniversePage() {
+  const { projects: gateway } = useGateways();
+  const user = useSessionStore((state) => state.user);
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
-  const isAdmin = useSessionStore((state) => state.user?.systemRole === 'admin');
+  const [scope, setScope] = useState<ProjectScope>('mine');
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Project | null>(null);
   const projects = useQuery({
-    queryKey: projectKeys.list(page),
-    queryFn: ({ signal }) => listProjects(page, signal),
+    queryKey: ['projects', 'list', scope, page],
+    queryFn: ({ signal }) => gateway.list(page, scope, signal),
     placeholderData: (previous) => previous,
   });
   const totalPages = projects.data?.meta.totalPages ?? 1;
+  const isAdmin = user?.systemRole === 'admin';
+  const canCreate = user?.systemRole !== 'guest';
+
+  const choose = (next: ProjectScope) => {
+    setScope(next);
+    setPage(1);
+  };
 
   return (
     <>
       <Brand />
-      <AccountBar />
+      <AccountBar>
+        <InboxBell />
+      </AccountBar>
       <main className="universe">
         <div className="mx-auto max-w-xl">
           <PendingInvitations />
-          {projects.isError ? <Alert tone="danger">{describeError(projects.error)}</Alert> : null}
+          <ErrorText errors={[projects.error]} />
         </div>
         {projects.isPending ? <p className="empty">Loading projects…</p> : null}
         {projects.data?.items.length === 0 ? (
-          <p className="empty">No projects yet. Create one with the button below.</p>
+          <p className="empty">
+            {canCreate
+              ? 'No projects yet. Create one with the button below.'
+              : 'No projects yet. Ask a project owner to give you access.'}
+          </p>
         ) : null}
         <ul className="galaxy">
           {projects.data?.items.map((project, index) => (
@@ -69,14 +91,14 @@ function UniversePage() {
                   <DropdownMenuLabel>
                     <bdi>{project.name}</bdi>
                     <p className="mt-1 line-clamp-3 text-xs font-normal text-muted-foreground">
-                      {project.description ?? 'No description.'}
+                      {project.description ?? 'No description provided.'}
                     </p>
                   </DropdownMenuLabel>
                   <DropdownMenuItem asChild>
                     <Link to={projectRoute(project.id)}>View</Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to={projectRoute(project.id, 'settings')}>Edit or delete project</Link>
+                  <DropdownMenuItem onSelect={() => setEditing(project)}>
+                    Edit or delete project
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -85,22 +107,27 @@ function UniversePage() {
         </ul>
       </main>
       <nav className="floating dock" aria-label="Main">
-        <Link to="/" aria-current="page">
+        <button
+          type="button"
+          aria-current={scope === 'mine' ? 'page' : undefined}
+          onClick={() => choose('mine')}
+        >
           Universe
-        </Link>
-        <CreateProjectDialog
-          trigger={
-            <button type="button" className="dock-main">
-              <Plus className="size-4" />
-              New project
-            </button>
-          }
-        />
+        </button>
         {isAdmin ? (
-          <Link to="/admin">
-            <Shield className="size-4" />
-            Admin
-          </Link>
+          <button
+            type="button"
+            aria-current={scope === 'all' ? 'page' : undefined}
+            onClick={() => choose('all')}
+          >
+            All projects
+          </button>
+        ) : null}
+        {canCreate ? (
+          <button type="button" className="dock-main" onClick={() => setCreating(true)}>
+            <Plus className="size-4" />
+            New project
+          </button>
         ) : null}
         {totalPages > 1 ? (
           <>
@@ -116,7 +143,50 @@ function UniversePage() {
           </>
         ) : null}
       </nav>
+      {creating ? (
+        <ProjectModal
+          project={null}
+          servers={[]}
+          canDelete={false}
+          onClose={() => setCreating(false)}
+          onSaved={(project) => void navigate(projectRoute(project.id))}
+        />
+      ) : null}
+      {editing !== null ? <EditProject project={editing} onClose={() => setEditing(null)} /> : null}
     </>
+  );
+}
+
+/** Loads what the dialog needs about a project picked from its circle. */
+function EditProject({ project, onClose }: { project: Project; onClose: () => void }) {
+  const { access, documents } = useGateways();
+  const mine = useQuery({
+    queryKey: ['access', project.id, 'mine'],
+    queryFn: ({ signal }) => access.mine(project.id, signal),
+  });
+  const document = useQuery({
+    queryKey: ['api-document-servers', project.id],
+    queryFn: ({ signal }) => documents.current(project.id, signal),
+    gcTime: 0,
+  });
+  if (mine.data === undefined || document.isPending) return null;
+  const permissions = mine.data.permissions;
+  if (!permissions.includes('project.update')) {
+    return (
+      <Modal title="Project" onClose={onClose}>
+        <p className="modal-body">Only owners and editors can change this project.</p>
+      </Modal>
+    );
+  }
+  return (
+    <ProjectModal
+      project={project}
+      servers={document.data ? readDocument(document.data.document).servers : []}
+      canDelete={permissions.includes('project.delete')}
+      onClose={onClose}
+      onSaved={onClose}
+      onDeleted={onClose}
+    />
   );
 }
 

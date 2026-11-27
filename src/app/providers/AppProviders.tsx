@@ -2,20 +2,19 @@ import type { ReactNode } from 'react';
 
 import { QueryClientProvider } from '@tanstack/react-query';
 
+import { gateways } from '@/app/gateways';
 import { queryClient } from '@/app/providers/queryClient';
 import { ThemeProvider } from '@/app/providers/ThemeProvider';
-import { TooltipProvider } from '@/shared/ui/tooltip';
+import { GatewaysContext } from '@/entities/gateways/gateways';
 
-interface AppProvidersProps {
-  children: ReactNode;
-}
-
-export function AppProviders({ children }: AppProvidersProps) {
+export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="system" storageKey="schematica-theme">
-        <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <GatewaysContext.Provider value={gateways}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider defaultTheme="system" storageKey="schematica-theme">
+          {children}
+        </ThemeProvider>
+      </QueryClientProvider>
+    </GatewaysContext.Provider>
   );
 }

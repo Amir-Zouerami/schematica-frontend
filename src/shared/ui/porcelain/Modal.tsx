@@ -7,7 +7,7 @@ interface ModalProps {
   title: string;
   /** Shown next to the title. */
   heading?: ReactNode;
-  size?: 'small' | 'wide' | 'huge';
+  size?: 'small' | 'wide' | 'huge' | 'screen';
   onClose: () => void;
   children: ReactNode;
 }
@@ -19,7 +19,7 @@ export function Modal({ title, heading, size = 'small', onClose, children }: Mod
       <Dialog.Portal>
         <Dialog.Overlay className="modal-veil" />
         <Dialog.Content
-          className={`modal ${size === 'small' ? '' : `modal-${size}`}`}
+          className={`modal ${size === 'small' ? '' : size === 'screen' ? 'modal-huge modal-screen' : `modal-${size}`}`}
           aria-describedby={undefined}
           // Closing goes through `onClose`, which may ask first.
           onInteractOutside={(event) => event.preventDefault()}
