@@ -4,6 +4,7 @@ import {
   Download,
   LayoutGrid,
   PencilRuler,
+  Plus,
   Search,
   Settings,
   Upload,
@@ -16,6 +17,8 @@ import { documentQuery } from '@/entities/api-document/api/documentApi';
 import { groupByTag } from '@/entities/api-document/model/readDocument';
 import type { ApiRequest } from '@/entities/api-document/model/types';
 import { usePermissions } from '@/entities/project/usePermissions';
+import { DeleteRequestDialog } from '@/features/request-editor/ui/DeleteRequestDialog';
+import { EditorDialog } from '@/features/request-editor/ui/EditorDialog';
 import { getProject, projectKeys } from '@/features/projects/api/projectApi';
 import { useSplit } from '@/pages/requests/useSplit';
 import { describeError } from '@/shared/api/errors';
@@ -52,6 +55,8 @@ function RequestsPage() {
   const [search, setSearch] = useState('');
   const [serverChoice, setServerChoice] = useState<string | null>(null);
   const { split, divider } = useSplit();
+  const [dialog, setDialog] = useState<'new' | 'edit' | 'delete' | null>(null);
+  const [editTab, setEditTab] = useState<'request' | 'responses'>('request');
   const { canEdit, canManage } = usePermissions(projectId);
 
   const project = useQuery({
@@ -84,11 +89,12 @@ function RequestsPage() {
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) setParams({});
+      // A dialog handles Escape itself and marks the event.
+      if (event.key === 'Escape' && !event.defaultPrevented && dialog === null) setParams({});
     };
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
-  }, [setParams]);
+  }, [setParams, dialog]);
 
   const error = project.error ?? document.error;
 
@@ -149,9 +155,16 @@ function RequestsPage() {
         <div className="empty pt-44">
           <p>This project has no requests yet.</p>
           {canEdit ? (
-            <Link className="link-button" to={projectRoute(projectId, 'imports')}>
-              Import an OpenAPI file or a cURL command
-            </Link>
+            <p>
+              <button type="button" className="link-button" onClick={() => setDialog('new')}>
+                Add the first one
+              </button>{' '}
+              or{' '}
+              <Link className="link-button" to={projectRoute(projectId, 'imports')}>
+                import a file
+              </Link>
+              .
+            </p>
           ) : null}
         </div>
       ) : null}
@@ -190,9 +203,67 @@ function RequestsPage() {
             server={server}
             width={100 - split}
             onClose={() => select(null)}
+            actions={
+              canEdit ? (
+                <>
+                  <button
+                    type="button"
+                    className="button button-main"
+                    onClick={() => {
+                      setEditTab('request');
+                      setDialog('edit');
+                    }}
+                  >
+                    <PencilRuler className="size-4" />
+                    Edit
+                  </button>
+                </>
+              ) : (
+                <span className="tag">Read only</span>
+              )
+            }
+            endActions={
+              canEdit ? (
+                <button
+                  type="button"
+                  className="button button-danger push-end"
+                  onClick={() => setDialog('delete')}
+                >
+                  Delete
+                </button>
+              ) : null
+            }
           />
         </>
       )}
+
+      {canEdit && (dialog === 'new' || (dialog === 'edit' && selected !== null)) ? (
+        <EditorDialog
+          projectId={projectId}
+          projectName={project.data?.name ?? 'API'}
+          document={document.data ?? null}
+          request={dialog === 'edit' ? selected : null}
+          initialTab={dialog === 'edit' ? editTab : 'request'}
+          onSaved={(key) => {
+            setDialog(null);
+            setSearch('');
+            setParams({ request: key });
+          }}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+      {dialog === 'delete' && selected !== null && document.data ? (
+        <DeleteRequestDialog
+          projectId={projectId}
+          document={document.data}
+          request={selected}
+          onDeleted={() => {
+            setDialog(null);
+            setParams({});
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
 
       <nav className="floating dock" aria-label="Project">
         <Link to="/">Universe</Link>
@@ -206,6 +277,10 @@ function RequestsPage() {
         </Link>
         {canEdit ? (
           <>
+            <button type="button" className="dock-main" onClick={() => setDialog('new')}>
+              <Plus className="size-4" />
+              New request
+            </button>
             <Link to={projectRoute(projectId, 'editor')}>
               <PencilRuler className="size-4" />
               Editor

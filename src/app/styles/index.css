@@ -5,6 +5,7 @@
 @import './shell.css';
 @import './requests.css';
 @import './panel.css';
+@import './editor.css';
 @import './markdown.css';
 
 @custom-variant dark (&:is(.dark *));

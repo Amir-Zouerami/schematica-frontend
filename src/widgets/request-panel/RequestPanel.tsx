@@ -22,10 +22,13 @@ interface RequestPanelProps {
   width: number;
   /** Buttons for people allowed to change the request. */
   actions?: ReactNode;
+  /** Set apart at the far end, for destructive buttons. */
+  endActions?: ReactNode;
   onClose: () => void;
 }
 
-export function RequestPanel({ request, server, width, actions, onClose }: RequestPanelProps) {
+export function RequestPanel(props: RequestPanelProps) {
+  const { request, server, width, actions, endActions, onClose } = props;
   const [tab, setTab] = useState<Tab>('request');
   const [format, setFormat] = useState<CopyFormat>('JSON');
   const url = `${server.replace(/\/$/, '')}${request.path}`;
@@ -81,6 +84,7 @@ export function RequestPanel({ request, server, width, actions, onClose }: Reque
           >
             Share link
           </button>
+          {endActions}
         </div>
         <Description text={request.description} />
       </header>
