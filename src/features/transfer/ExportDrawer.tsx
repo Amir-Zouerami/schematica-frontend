@@ -6,6 +6,7 @@ import { usePermissions } from '@/entities/access/useProjectAccess';
 import { useGateways } from '@/entities/gateways/gateways';
 import { type ExportArtifact, exportFormats } from '@/entities/transfer/transferGateway';
 import { exportFormatLabels } from '@/features/transfer/formats';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { downloadTextFile } from '@/shared/lib/downloadFile';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { Drawer } from '@/shared/ui/porcelain/Drawer';
@@ -26,12 +27,12 @@ export function ExportDrawer({ projectId, onClose }: { projectId: string; onClos
   // Only collections can carry an environment.
   const collection = format === 'postman-collection' || format === 'insomnia-collection';
   const available = useQuery({
-    queryKey: ['environments', projectId],
+    queryKey: queryKeys.environments(projectId),
     queryFn: ({ signal }) => environments.list(projectId, signal),
     enabled: collection && canReadEnvironments,
   });
   const history = useQuery({
-    queryKey: ['exports', projectId],
+    queryKey: queryKeys.exports(projectId),
     queryFn: ({ signal }) => transfer.exports(projectId, signal),
   });
   const create = useMutation({
@@ -46,7 +47,7 @@ export function ExportDrawer({ projectId, onClose }: { projectId: string; onClos
       }),
     onSuccess: async (artifact) => {
       save(artifact);
-      await client.invalidateQueries({ queryKey: ['exports', projectId] });
+      await client.invalidateQueries({ queryKey: queryKeys.exports(projectId) });
     },
   });
   const again = useMutation({

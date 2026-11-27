@@ -6,13 +6,14 @@ import type { Session } from '@/entities/auth/authGateway';
 import { useGateways } from '@/entities/gateways/gateways';
 import { startExternalSignIn } from '@/features/auth/externalSignIn';
 import { describeError } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 
 export function SignInForm({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
   const { auth } = useGateways();
   const [registering, setRegistering] = useState(false);
   const [values, setValues] = useState({ displayName: '', email: '', password: '' });
   const info = useQuery({
-    queryKey: ['system-info'],
+    queryKey: queryKeys.systemInfo(),
     queryFn: ({ signal }) => auth.systemInfo(signal),
   });
   const submit = useMutation({

@@ -10,6 +10,7 @@ import { useSessionStore } from '@/entities/session/sessionStore';
 import { PictureModal } from '@/features/account/PictureModal';
 import { adminUsersQuery } from '@/features/admin/queries';
 import { UserForm } from '@/features/admin/UserForm';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { usePaged } from '@/shared/lib/usePaged';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
@@ -27,8 +28,8 @@ export function UsersPanel() {
   const [deactivating, setDeactivating] = useState<User | null>(null);
   const list = usePaged(users.data ?? [], (user) => `${user.displayName} ${user.email}`);
   const refresh = async () => {
-    await client.invalidateQueries({ queryKey: ['admin', 'users'] });
-    await client.invalidateQueries({ queryKey: ['people'] });
+    await client.invalidateQueries({ queryKey: queryKeys.admin.users() });
+    await client.invalidateQueries({ queryKey: queryKeys.people() });
   };
   const setStatus = useMutation({
     mutationFn: (user: User) =>

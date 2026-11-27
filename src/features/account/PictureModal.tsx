@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { Avatar } from '@/entities/people/Avatar';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { readImage } from '@/shared/lib/readImage';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { Modal } from '@/shared/ui/porcelain/Modal';
@@ -27,8 +28,8 @@ export function PictureModal({ userId, name, upload, onClose }: PictureModalProp
   const save = useMutation({
     mutationFn: (data: string) => (upload ?? auth.setPicture)(data),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['people'] });
-      await client.invalidateQueries({ queryKey: ['picture', userId] });
+      await client.invalidateQueries({ queryKey: queryKeys.people() });
+      await client.invalidateQueries({ queryKey: queryKeys.picture(userId) });
       toast('The profile picture has been updated');
       onClose();
     },

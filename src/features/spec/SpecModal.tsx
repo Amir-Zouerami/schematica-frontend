@@ -9,6 +9,7 @@ import { useGateways } from '@/entities/gateways/gateways';
 import { SpecSidebar } from '@/features/spec/SpecSidebar';
 import { emptySpec, specProblem, specText } from '@/features/spec/specText';
 import { isStaleWrite } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { CodeEditor } from '@/shared/ui/code-editor/CodeEditor';
 import { DiffViewer } from '@/shared/ui/code-editor/DiffViewer';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
@@ -67,7 +68,7 @@ function SpecEditor(props: SpecModalProps & { loaded: ProjectDocument | null }) 
 
   const reload = async () => {
     await client.invalidateQueries({ queryKey: query.queryKey });
-    await client.invalidateQueries({ queryKey: ['revisions', projectId] });
+    await client.invalidateQueries({ queryKey: queryKeys.revisions(projectId) });
     return client.fetchQuery({ ...query, staleTime: 0 });
   };
   const adopt = (document: ProjectDocument | null) => {

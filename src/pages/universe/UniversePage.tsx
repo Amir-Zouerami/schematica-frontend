@@ -5,13 +5,14 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import type { Project, ProjectScope } from '@/entities/project/projectGateway';
 
-import { readDocument } from '@/entities/api-document/model/readDocument';
+import { documentQuery } from '@/entities/api-document/documentQuery';
 import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { PendingInvitations } from '@/features/access/PendingInvitations';
 import { InboxBell } from '@/features/notifications/InboxBell';
 import { ProjectModal } from '@/features/projects/ProjectModal';
 import { orbStyle } from '@/pages/universe/orbLayout';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDate } from '@/shared/lib/formatDate';
 import { projectRoute } from '@/shared/lib/projectRoute';
 import {
@@ -36,7 +37,7 @@ function UniversePage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const projects = useQuery({
-    queryKey: ['projects', 'list', scope, page],
+    queryKey: queryKeys.projects.list(scope, page),
     queryFn: ({ signal }) => gateway.list(page, scope, signal),
     placeholderData: (previous) => previous,
   });
@@ -161,15 +162,12 @@ function UniversePage() {
 function EditProject({ project, onClose }: { project: Project; onClose: () => void }) {
   const { access, documents } = useGateways();
   const mine = useQuery({
-    queryKey: ['access', project.id, 'mine'],
+    queryKey: queryKeys.access.mine(project.id),
     queryFn: ({ signal }) => access.mine(project.id, signal),
   });
-  const document = useQuery({
-    queryKey: ['api-document-servers', project.id],
-    queryFn: ({ signal }) => documents.current(project.id, signal),
-    gcTime: 0,
-  });
-  if (mine.data === undefined || document.isPending) return null;
+  const document = useQuery({ ...documentQuery(documents, project.id), staleTime: 0 });
+  // The dialog keeps what it opens with, so it waits for the servers as they are now.
+  if (mine.data === undefined || !document.isFetchedAfterMount) return null;
   const permissions = mine.data.permissions;
   if (!permissions.includes('project.update')) {
     return (
@@ -181,7 +179,7 @@ function EditProject({ project, onClose }: { project: Project; onClose: () => vo
   return (
     <ProjectModal
       project={project}
-      servers={document.data ? readDocument(document.data.document).servers : []}
+      servers={document.data?.model.servers ?? []}
       canDelete={permissions.includes('project.delete')}
       onClose={onClose}
       onSaved={onClose}

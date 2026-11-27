@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { isApiError } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 
 const keyOf = (method: string, path: string) => `${method.toLowerCase()} ${path}`;
 const renewEvery = 45_000;
@@ -13,7 +14,7 @@ export function useLocks(projectId: string): ReadonlyMap<string, string> {
   const { collaboration } = useGateways();
   const userId = useSessionStore((state) => state.user?.id);
   const locks = useQuery({
-    queryKey: ['locks', projectId],
+    queryKey: queryKeys.locks(projectId),
     queryFn: ({ signal }) => collaboration.locks(projectId, signal),
     refetchInterval: 10_000,
   });

@@ -10,6 +10,7 @@ import { readDocument } from '@/entities/api-document/model/readDocument';
 import { useGateways } from '@/entities/gateways/gateways';
 import { replaceServers } from '@/features/projects/replaceServers';
 import { isStaleWrite } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { ConfirmModal, Modal } from '@/shared/ui/porcelain/Modal';
 import { toast } from '@/shared/ui/porcelain/toast';
@@ -81,21 +82,21 @@ export function ProjectModal(props: ProjectModalProps) {
           asObject(current?.document),
           transfer,
         );
-        await client.invalidateQueries({ queryKey: ['api-document', saved.id] });
+        await client.invalidateQueries({ queryKey: queryKeys.document(saved.id) });
       }
       return saved;
     },
     onSuccess: async (saved) => {
-      await client.invalidateQueries({ queryKey: ['projects'] });
+      await client.invalidateQueries({ queryKey: queryKeys.projects.all() });
       toast(project === null ? 'Project created' : 'Project updated');
       props.onSaved(saved);
     },
-    onError: () => client.invalidateQueries({ queryKey: ['projects'] }),
+    onError: () => client.invalidateQueries({ queryKey: queryKeys.projects.all() }),
   });
   const remove = useMutation({
     mutationFn: () => projects.remove(project?.id ?? ''),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['projects'] });
+      await client.invalidateQueries({ queryKey: queryKeys.projects.all() });
       toast('Project deleted');
       props.onDeleted?.();
     },

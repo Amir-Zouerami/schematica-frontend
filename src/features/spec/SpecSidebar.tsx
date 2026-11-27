@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { revisionsQuery } from '@/entities/document/queries';
 import { useGateways } from '@/entities/gateways/gateways';
 import { FindingsReport } from '@/features/transfer/FindingsReport';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 
@@ -19,13 +21,10 @@ export function SpecSidebar(props: SpecSidebarProps) {
   const { projectId, revision } = props;
   const { documents } = useGateways();
   const validation = useQuery({
-    queryKey: ['validation', projectId, revision],
+    queryKey: queryKeys.validation(projectId, revision),
     queryFn: ({ signal }) => documents.validation(projectId, signal),
   });
-  const revisions = useQuery({
-    queryKey: ['revisions', projectId],
-    queryFn: ({ signal }) => documents.revisions(projectId, signal),
-  });
+  const revisions = useQuery(revisionsQuery(documents, projectId));
   const report = validation.data?.report;
 
   return (

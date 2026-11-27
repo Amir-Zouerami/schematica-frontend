@@ -14,6 +14,7 @@ import { parseEnvFile } from '@/features/environments/envFile';
 import { type VariableDraft, VariableForm } from '@/features/environments/VariableForm';
 import { keep, mergeEntries, withVariables } from '@/features/environments/variables';
 import { isStaleWrite } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
 import { copyText, toast } from '@/shared/ui/porcelain/toast';
@@ -37,7 +38,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
   const [renaming, setRenaming] = useState<{ name: string; base: Environment } | null>(null);
   const [shown, setShown] = useState<ReadonlyMap<string, string>>(new Map());
   const [deleting, setDeleting] = useState<'environment' | Variable | null>(null);
-  const refresh = () => client.invalidateQueries({ queryKey: ['environments', projectId] });
+  const refresh = () => client.invalidateQueries({ queryKey: queryKeys.environments(projectId) });
 
   const write = useMutation({
     mutationFn: ({ base, input }: { base: Environment; input: EnvironmentInput }) =>

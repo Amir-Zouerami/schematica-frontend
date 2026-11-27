@@ -5,6 +5,7 @@ import type { ProjectRole } from '@/entities/access/accessGateway';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { RoleSelect } from '@/features/access/RoleSelect';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDate } from '@/shared/lib/formatDate';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 
@@ -15,7 +16,7 @@ export function InvitationsPanel(props: { projectId: string; canManage: boolean 
   const client = useQueryClient();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<ProjectRole>('viewer');
-  const queryKey = ['invitations', projectId];
+  const queryKey = queryKeys.invitations(projectId);
   const list = useQuery({
     queryKey,
     queryFn: ({ signal }) => access.invitations(projectId, signal),

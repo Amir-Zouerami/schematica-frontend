@@ -7,6 +7,7 @@ import type { Notification } from '@/entities/collaboration/collaborationGateway
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { Avatar } from '@/entities/people/Avatar';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDate } from '@/shared/lib/formatDate';
 import { playChime } from '@/shared/lib/playChime';
 import { readPreference, writePreference } from '@/shared/lib/preferences';
@@ -19,7 +20,7 @@ import {
 } from '@/shared/ui/dropdown-menu';
 
 const soundKey = 'schematica-notification-sound';
-const queryKey = ['notifications'] as const;
+const queryKey = queryKeys.notifications();
 
 /** Everything that concerns the signed-in person, across all their projects. */
 export function InboxBell() {

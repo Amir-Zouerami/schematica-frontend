@@ -10,6 +10,7 @@ import {
 import { FindingsReport } from '@/features/transfer/FindingsReport';
 import { guessFormat, importFormatLabels } from '@/features/transfer/formats';
 import { isStaleWrite } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { Drawer } from '@/shared/ui/porcelain/Drawer';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
@@ -55,7 +56,7 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
   const [content, setContent] = useState('');
   const [mode, setMode] = useState<'replace' | 'merge'>('replace');
   const history = useQuery({
-    queryKey: ['imports', projectId],
+    queryKey: queryKeys.imports(projectId),
     queryFn: ({ signal }) => transfer.imports(projectId, signal),
   });
   const preview = useMutation({ mutationFn: () => transfer.preview(projectId, format, content) });
@@ -68,9 +69,9 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
         mode,
       ),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['api-document', projectId] });
-      await client.invalidateQueries({ queryKey: ['imports', projectId] });
-      await client.invalidateQueries({ queryKey: ['activity', projectId] });
+      await client.invalidateQueries({ queryKey: queryKeys.document(projectId) });
+      await client.invalidateQueries({ queryKey: queryKeys.imports(projectId) });
+      await client.invalidateQueries({ queryKey: queryKeys.activity(projectId) });
       toast('Import applied');
       onClose();
     },

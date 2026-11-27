@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
+import { queryKeys } from '@/shared/api/queryKeys';
 
 /**
  * Keeps signed-out visitors on the login page. The profile is re-read from the server so a disabled or
@@ -15,7 +16,7 @@ export function RequireAuth() {
   const location = useLocation();
 
   const profile = useQuery({
-    queryKey: ['auth', 'me'],
+    queryKey: queryKeys.me(),
     queryFn: async ({ signal }) => {
       const user = await auth.me(signal);
       updateUser(user);

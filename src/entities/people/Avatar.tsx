@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { directoryQuery } from '@/entities/people/queries';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { blobToDataUrl } from '@/shared/lib/blobToDataUrl';
 import { initials } from '@/shared/lib/initials';
 
@@ -12,7 +13,7 @@ export function Avatar({ userId, name }: { userId?: string | undefined; name: st
   const hasPicture = directory.data?.find((person) => person.id === userId)?.hasPicture === true;
   // Pictures need the bearer token, so they cannot be a plain image address.
   const picture = useQuery({
-    queryKey: ['picture', userId],
+    queryKey: queryKeys.picture(userId),
     queryFn: async ({ signal }) => blobToDataUrl(await people.picture(userId ?? '', signal)),
     enabled: hasPicture && userId !== undefined,
     staleTime: 5 * 60_000,

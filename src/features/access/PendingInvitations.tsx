@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useGateways } from '@/entities/gateways/gateways';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDate } from '@/shared/lib/formatDate';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 
@@ -9,14 +10,14 @@ export function PendingInvitations() {
   const { access } = useGateways();
   const client = useQueryClient();
   const pending = useQuery({
-    queryKey: ['my-invitations'],
+    queryKey: queryKeys.myInvitations(),
     queryFn: ({ signal }) => access.myInvitations(signal),
   });
   const accept = useMutation({
     mutationFn: (invitationId: string) => access.accept(invitationId),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['my-invitations'] });
-      await client.invalidateQueries({ queryKey: ['projects'] });
+      await client.invalidateQueries({ queryKey: queryKeys.myInvitations() });
+      await client.invalidateQueries({ queryKey: queryKeys.projects.all() });
     },
   });
   if (pending.data === undefined || pending.data.length === 0) return null;

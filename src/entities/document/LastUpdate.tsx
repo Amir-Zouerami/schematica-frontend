@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { revisionsQuery } from '@/entities/document/queries';
 import { useGateways } from '@/entities/gateways/gateways';
 
 const format = (iso: string, locale: string) =>
@@ -8,11 +9,7 @@ const format = (iso: string, locale: string) =>
 /** When the document was last saved, in both calendars. Shown where two people's edits meet. */
 export function LastUpdate({ projectId }: { projectId: string }) {
   const { documents } = useGateways();
-  const revisions = useQuery({
-    queryKey: ['revisions', projectId],
-    queryFn: ({ signal }) => documents.revisions(projectId, signal),
-    staleTime: 0,
-  });
+  const revisions = useQuery(revisionsQuery(documents, projectId));
   const latest = [...(revisions.data ?? [])].sort((a, b) => b.revision - a.revision)[0];
   if (latest === undefined) return null;
 

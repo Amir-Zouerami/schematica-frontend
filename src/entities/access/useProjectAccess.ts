@@ -4,12 +4,13 @@ import type { Person } from '@/entities/people/peopleGateway';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { directoryQuery, teamsQuery } from '@/entities/people/queries';
+import { queryKeys } from '@/shared/api/queryKeys';
 
 /** What the signed-in person may do in a project. The server enforces the same rules. */
 export function usePermissions(projectId: string) {
   const { access } = useGateways();
   const mine = useQuery({
-    queryKey: ['access', projectId, 'mine'],
+    queryKey: queryKeys.access.mine(projectId),
     queryFn: ({ signal }) => access.mine(projectId, signal),
   });
   const allowed = new Set(mine.data?.permissions);
@@ -29,7 +30,7 @@ export function usePermissions(projectId: string) {
 export function useProjectPeople(projectId: string): Person[] {
   const { access, people } = useGateways();
   const list = useQuery({
-    queryKey: ['access', projectId, 'list'],
+    queryKey: queryKeys.access.list(projectId),
     queryFn: ({ signal }) => access.get(projectId, signal),
   });
   const directory = useQuery(directoryQuery(people));

@@ -7,6 +7,7 @@ import { useGateways } from '@/entities/gateways/gateways';
 import { teamsQuery } from '@/entities/people/queries';
 import { adminUsersQuery } from '@/features/admin/queries';
 import { TeamForm } from '@/features/admin/TeamForm';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { usePaged } from '@/shared/lib/usePaged';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
@@ -20,7 +21,7 @@ export function TeamsPanel() {
   const [editing, setEditing] = useState<Team | 'new' | null>(null);
   const [deleting, setDeleting] = useState<Team | null>(null);
   const list = usePaged(teams.data ?? [], (team) => team.name);
-  const refresh = () => client.invalidateQueries({ queryKey: ['teams'] });
+  const refresh = () => client.invalidateQueries({ queryKey: queryKeys.teams() });
   const save = useMutation({
     mutationFn: async (input: { name: string; memberIds: string[] }) => {
       if (editing === 'new') await admin.createTeam(input);

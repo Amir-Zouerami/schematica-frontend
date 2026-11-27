@@ -2,10 +2,12 @@ import { infiniteQueryOptions } from '@tanstack/react-query';
 
 import type { Activity, CollaborationGateway } from '@/entities/collaboration/collaborationGateway';
 
+import { queryKeys } from '@/shared/api/queryKeys';
+
 /** The project's audit events, newest first. */
 export const activityQuery = (collaboration: CollaborationGateway, projectId: string) =>
   infiniteQueryOptions({
-    queryKey: ['activity', projectId] as const,
+    queryKey: queryKeys.activity(projectId),
     queryFn: async ({ pageParam, signal }) => {
       const page = await collaboration.activity(projectId, pageParam, signal);
       // Edit locks come and go with every opened editor and change nothing worth reading about.

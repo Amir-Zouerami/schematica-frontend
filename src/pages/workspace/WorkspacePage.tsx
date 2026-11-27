@@ -15,6 +15,7 @@ import { SchemasSection } from '@/features/schemas/SchemasSection';
 import { ExportDrawer } from '@/features/transfer/ExportDrawer';
 import { ImportDrawer } from '@/features/transfer/ImportDrawer';
 import { RequestsSection } from '@/pages/workspace/RequestsSection';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { AccountBar } from '@/widgets/chrome/AccountBar';
 import { Brand } from '@/widgets/chrome/Brand';
@@ -40,7 +41,7 @@ function Workspace({ projectId }: { projectId: string }) {
   const permissions = usePermissions(projectId);
   const { canEdit } = permissions;
   const project = useQuery({
-    queryKey: ['projects', 'detail', projectId],
+    queryKey: queryKeys.projects.detail(projectId),
     queryFn: ({ signal }) => projects.get(projectId, signal),
   });
   const document = useQuery(documentQuery(documents, projectId));

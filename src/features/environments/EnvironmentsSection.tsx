@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { EnvironmentPanel } from '@/features/environments/EnvironmentPanel';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 
 /** Environments and their secrets. The server only gives them to owners and administrators. */
@@ -13,7 +14,7 @@ export function EnvironmentsSection(props: { projectId: string; allowed: boolean
   const [selected, setSelected] = useState<string | null>(null);
   const [name, setName] = useState('');
   const list = useQuery({
-    queryKey: ['environments', projectId],
+    queryKey: queryKeys.environments(projectId),
     queryFn: ({ signal }) => environments.list(projectId, signal),
     enabled: allowed,
   });
@@ -22,7 +23,7 @@ export function EnvironmentsSection(props: { projectId: string; allowed: boolean
       environments.create(projectId, { name: name.trim(), description: null, variables: [] }),
     onSuccess: async (environment) => {
       setName('');
-      await client.invalidateQueries({ queryKey: ['environments', projectId] });
+      await client.invalidateQueries({ queryKey: queryKeys.environments(projectId) });
       setSelected(environment.id);
     },
   });

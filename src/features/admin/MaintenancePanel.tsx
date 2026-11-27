@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useGateways } from '@/entities/gateways/gateways';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { toast } from '@/shared/ui/porcelain/toast';
@@ -9,16 +10,16 @@ export function MaintenancePanel() {
   const { admin } = useGateways();
   const client = useQueryClient();
   const integrity = useQuery({
-    queryKey: ['admin', 'integrity'],
+    queryKey: queryKeys.admin.integrity(),
     queryFn: ({ signal }) => admin.integrity(signal),
   });
   const backups = useQuery({
-    queryKey: ['admin', 'backups'],
+    queryKey: queryKeys.admin.backups(),
     queryFn: ({ signal }) => admin.backups(signal),
   });
   const backup = useMutation({
     mutationFn: () => admin.createBackup(),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['admin', 'backups'] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.admin.backups() }),
   });
   const prune = useMutation({
     mutationFn: () => admin.pruneSessions(),

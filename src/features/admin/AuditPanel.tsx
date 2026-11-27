@@ -5,6 +5,7 @@ import type { AuditFilter } from '@/entities/administration/adminGateway';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { adminUsersQuery } from '@/features/admin/queries';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { CodeBlock } from '@/shared/ui/porcelain/CodeBlock';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
@@ -18,7 +19,7 @@ export function AuditPanel() {
   const [filter, setFilter] = useState<AuditFilter>({});
   const [details, setDetails] = useState<string | null>(null);
   const events = useQuery({
-    queryKey: ['admin', 'audit', page, filter],
+    queryKey: queryKeys.admin.audit(page, filter),
     queryFn: ({ signal }) => admin.auditEvents(page, filter, signal),
     placeholderData: (previous) => previous,
   });

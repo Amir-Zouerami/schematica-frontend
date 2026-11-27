@@ -11,6 +11,7 @@ import { GrantList } from '@/features/access/GrantList';
 import { InvitationsPanel } from '@/features/access/InvitationsPanel';
 import { RoleSelect } from '@/features/access/RoleSelect';
 import { isStaleWrite } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 import { Drawer } from '@/shared/ui/porcelain/Drawer';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { toast } from '@/shared/ui/porcelain/toast';
@@ -25,7 +26,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
   const { access, people } = useGateways();
   const client = useQueryClient();
   const me = useSessionStore((state) => state.user);
-  const queryKey = ['access', projectId, 'list'];
+  const queryKey = queryKeys.access.list(projectId);
   const list = useQuery({ queryKey, queryFn: ({ signal }) => access.get(projectId, signal) });
   const directory = useQuery(directoryQuery(people));
   const teams = useQuery(teamsQuery(people));
@@ -38,7 +39,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
     onSuccess: async (saved) => {
       client.setQueryData(queryKey, saved);
       setDraft(null);
-      await client.invalidateQueries({ queryKey: ['access', projectId] });
+      await client.invalidateQueries({ queryKey: queryKeys.access.all(projectId) });
       toast('Access saved');
     },
     onError: () => client.invalidateQueries({ queryKey }),

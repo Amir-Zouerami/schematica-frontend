@@ -6,6 +6,7 @@ import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { finishExternalSignIn, startedExternalSignIn } from '@/features/auth/externalSignIn';
 import { describeError } from '@/shared/api/errors';
+import { queryKeys } from '@/shared/api/queryKeys';
 
 /** Reads the result of GitLab sign-in from the address fragment, which no server ever sees. */
 function readFragment() {
@@ -34,7 +35,7 @@ function AuthCallbackPage() {
   }, []);
 
   const profile = useQuery({
-    queryKey: ['auth', 'external', session?.token],
+    queryKey: queryKeys.externalSignIn(session?.token),
     queryFn: async () => {
       if (session === null) throw new Error('There is no sign-in to finish.');
       // The token has to be in the session before the profile can be asked for with it.
