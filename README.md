@@ -1,6 +1,6 @@
 # Schematica Frontend
 
-The web app for Schematica: React 19, Vite, TypeScript, Tailwind CSS 4, and shadcn/Radix primitives, organized by feature.
+The web app for Schematica: React 19, Vite, TypeScript, Tailwind CSS 4 and a few Radix primitives.
 
 ## Commands
 
@@ -13,7 +13,8 @@ bun run test
 bun run build      # output in dist/
 ```
 
-The dev server talks to the API at `VITE_API_BASE_URL` (empty means same origin). To run the built app the way it ships, point the API at the build output:
+The dev server talks to the API at `VITE_API_BASE_URL` (empty means same origin). To run the built
+app the way it ships, point the API at the build output:
 
 ```bash
 PUBLIC_ASSETS_DIR=../schematica-frontend/dist bun run start   # in schematica-api
@@ -23,22 +24,42 @@ PUBLIC_ASSETS_DIR=../schematica-frontend/dist bun run start   # in schematica-ap
 
 ```
 src/
-  app/        providers, router, route guards, startup wiring
-  pages/      one thin component per route
-  widgets/    app shell and project layout
-  features/   auth, projects, docs, imports, exports, editor, members, admin
-              each with api/ (requests + response schemas), model/ (pure logic), ui/
-  entities/   the signed-in session
-  shared/     API client, UI primitives, helpers
+  app/        composition root, providers, routes, global styles
+  pages/      one component per route
+  widgets/    pieces that arrange features: chrome, request map and list, request panel
+  features/   one folder per thing people do
+  entities/   gateway interfaces and their HTTP adapters, the document model, the session
+  shared/     HTTP client interface, UI primitives, helpers
 ```
+
+A layer may import its own and the ones below it. ESLint enforces this, and also that imports and
+exports stay sorted.
 
 ## Talking to the API
 
-- Every response is validated with a zod schema in `requestValidated`, so a server change surfaces as one clear contract error instead of a crash somewhere in a screen.
-- Writes to the active document go through `mutateWithEtag`, which sends the `If-Match` revision. A stale write is explained to the user, not swallowed.
-- The bearer token and the sign-out-on-401 behaviour are injected once at startup (`app/bootstrapApi.ts`), so `shared/` never imports app state.
-- Failures become readable text through `describeError`, including every problem the server lists for a validation error.
+Screens depend on interfaces, never on how requests are made.
 
-## Import findings
+- `shared/api/httpClient.ts` declares `HttpClient`; `fetchHttpClient.ts` is the one implementation.
+- Each area has a gateway interface in `entities/` (`ProjectGateway`, `DocumentGateway`, …) with an
+  HTTP adapter beside it that validates every response with a zod schema.
+- `app/createGateways.ts` is the only place that picks implementations. Components get them from
+  `useGateways()`, so a test can hand in its own.
 
-The import and quality screens group findings by what they mean, matching the backend's categories: problems that stop an import, differences from the OpenAPI specification, and suggestions that never block anything. See `features/imports/model/groupFindings.ts`.
+ESLint rejects an import of an implementation anywhere outside `app/`.
+
+## Concurrency
+
+Anything two people can edit is written with `If-Match`: the document and everything in it, projects,
+access lists and environments. A refused write is shown to the person, with a comparison where there
+is something to compare. It is never retried over somebody else's change; the one automatic retry is
+when the document moved on but the request being saved did not change.
+
+## The document model
+
+`entities/api-document` reads an OpenAPI document into requests and writes drafts back. Parts the
+forms do not cover (security, headers on responses, extensions, other media types, references) are
+written back exactly as they were.
+
+## Text direction
+
+User content is rendered with `dir="auto"` or `<bdi>`, so Persian and mixed text read correctly.

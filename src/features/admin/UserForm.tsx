@@ -30,10 +30,12 @@ export function UserForm({ user, isSelf, onSaved, onCancel }: UserFormProps) {
         await admin.createUser({ email: email.trim(), displayName, password, systemRole });
         return;
       }
-      await admin.updateUser(user.id, {
-        displayName,
-        ...(isSelf ? {} : { systemRole }),
-      });
+      // Only what was changed here, so another administrator's change is not put back.
+      const change = {
+        ...(displayName === user.displayName ? {} : { displayName }),
+        ...(isSelf || systemRole === user.systemRole ? {} : { systemRole }),
+      };
+      if (Object.keys(change).length > 0) await admin.updateUser(user.id, change);
       if (password !== '') await admin.resetPassword(user.id, password);
     },
     onSuccess: async () => {

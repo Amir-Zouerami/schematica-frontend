@@ -29,24 +29,36 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
   const { environments } = useGateways();
   const client = useQueryClient();
   const [search, setSearch] = useState('');
-  const [editing, setEditing] = useState<Variable | 'new' | null>(null);
+  // Each change in progress remembers the version it started from, and is written against that one.
+  const [editing, setEditing] = useState<{ variable: Variable | null; base: Environment } | null>(
+    null,
+  );
   const [importing, setImporting] = useState<string | null>(null);
-  const [name, setName] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<{ name: string; base: Environment } | null>(null);
   const [shown, setShown] = useState<ReadonlyMap<string, string>>(new Map());
   const [deleting, setDeleting] = useState<'environment' | Variable | null>(null);
   const refresh = () => client.invalidateQueries({ queryKey: ['environments', projectId] });
 
   const write = useMutation({
-    mutationFn: (input: EnvironmentInput) => environments.update(projectId, environment, input),
+    mutationFn: ({ base, input }: { base: Environment; input: EnvironmentInput }) =>
+      environments.update(projectId, base, input),
     onSuccess: async () => {
       setEditing(null);
       setImporting(null);
-      setName(null);
+      setRenaming(null);
       setDeleting(null);
       setShown(new Map());
       await refresh();
     },
-    onError: refresh,
+    onError: async (error) => {
+      // Their version is about to be shown, so what was being typed against the old one closes.
+      if (isStaleWrite(error)) {
+        setEditing(null);
+        setRenaming(null);
+        setDeleting(null);
+      }
+      await refresh();
+    },
   });
   const remove = useMutation({
     mutationFn: () => environments.remove(projectId, environment.id),
@@ -69,8 +81,9 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
   };
 
   const saveVariable = async (draft: VariableDraft) => {
-    const original = editing === 'new' ? null : editing;
-    const others = environment.variables.filter((variable) => variable.key !== original?.key);
+    if (editing === null) return;
+    const { variable: original, base } = editing;
+    const others = base.variables.filter((variable) => variable.key !== original?.key);
     if (others.some((variable) => variable.key === draft.key)) {
       toast('This key already exists');
       return;
@@ -89,11 +102,9 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
     }
     const variables =
       original === null
-        ? [...environment.variables.map(keep), next]
-        : environment.variables.map((variable) =>
-            variable.key === original.key ? next : keep(variable),
-          );
-    write.mutate(withVariables(environment, variables));
+        ? [...base.variables.map(keep), next]
+        : base.variables.map((variable) => (variable.key === original.key ? next : keep(variable)));
+    write.mutate({ base, input: withVariables(base, variables) });
   };
 
   const runImport = () => {
@@ -103,12 +114,15 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
       return;
     }
     const { variables, counts } = mergeEntries(environment.variables, entries);
-    write.mutate(withVariables(environment, variables), {
-      onSuccess: () =>
-        toast(
-          `Created: ${counts.created}, Updated: ${counts.updated}, Unchanged: ${counts.unchanged}`,
-        ),
-    });
+    write.mutate(
+      { base: environment, input: withVariables(environment, variables) },
+      {
+        onSuccess: () =>
+          toast(
+            `Created: ${counts.created}, Updated: ${counts.updated}, Unchanged: ${counts.unchanged}`,
+          ),
+      },
+    );
   };
 
   const needle = search.trim().toLocaleLowerCase();
@@ -119,12 +133,16 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
   return (
     <div className="stack">
       <div className="row-wrap">
-        {name === null ? (
+        {renaming === null ? (
           <>
             <h2 className="text-lg font-bold text-[var(--strong)]" dir="auto">
               {environment.name}
             </h2>
-            <button type="button" className="link-button" onClick={() => setName(environment.name)}>
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => setRenaming({ name: environment.name, base: environment })}
+            >
               Rename
             </button>
           </>
@@ -133,9 +151,10 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
             className="row-wrap"
             onSubmit={(event) => {
               event.preventDefault();
+              const { base, name } = renaming;
               write.mutate({
-                ...withVariables(environment, environment.variables.map(keep)),
-                name: name.trim(),
+                base,
+                input: { ...withVariables(base, base.variables.map(keep)), name: name.trim() },
               });
             }}
           >
@@ -144,13 +163,13 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
               aria-label="Environment name"
               dir="auto"
               required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              value={renaming.name}
+              onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}
             />
             <button type="submit" className="button button-small button-main">
               Save name
             </button>
-            <button type="button" className="button button-small" onClick={() => setName(null)}>
+            <button type="button" className="button button-small" onClick={() => setRenaming(null)}>
               Cancel
             </button>
           </form>
@@ -165,7 +184,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
         <button
           type="button"
           className="button button-small button-main"
-          onClick={() => setEditing('new')}
+          onClick={() => setEditing({ variable: null, base: environment })}
         >
           <Plus className="size-3.5" />
           Add variable
@@ -214,8 +233,8 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
       )}
       {editing === null ? null : (
         <VariableForm
-          key={editing === 'new' ? 'new' : editing.key}
-          variable={editing === 'new' ? null : editing}
+          key={editing.variable?.key ?? ''}
+          variable={editing.variable}
           pending={write.isPending}
           onSave={(draft) => void saveVariable(draft)}
           onCancel={() => setEditing(null)}
@@ -280,7 +299,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
                   <button
                     type="button"
                     className="link-button"
-                    onClick={() => setEditing(variable)}
+                    onClick={() => setEditing({ variable, base: environment })}
                   >
                     Edit
                   </button>
@@ -314,12 +333,13 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
           onConfirm={() =>
             deleting === 'environment'
               ? remove.mutate()
-              : write.mutate(
-                  withVariables(
+              : write.mutate({
+                  base: environment,
+                  input: withVariables(
                     environment,
                     environment.variables.filter((v) => v.key !== deleting.key).map(keep),
                   ),
-                )
+                })
           }
           onCancel={() => setDeleting(null)}
         >

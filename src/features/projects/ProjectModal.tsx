@@ -6,6 +6,7 @@ import type { Server } from '@/entities/api-document/model/types';
 import type { LintPolicy, Project, ProjectInput } from '@/entities/project/projectGateway';
 
 import { asObject } from '@/entities/api-document/model/json';
+import { readDocument } from '@/entities/api-document/model/readDocument';
 import { useGateways } from '@/entities/gateways/gateways';
 import { replaceServers } from '@/features/projects/replaceServers';
 import { isStaleWrite } from '@/shared/api/errors';
@@ -19,6 +20,10 @@ const policies: readonly [LintPolicy, string][] = [
   ['off', 'Off'],
 ];
 
+const sameServers = (a: readonly Server[], b: readonly Server[]) =>
+  JSON.stringify(a.map((s) => [s.url.trim(), s.description])) ===
+  JSON.stringify(b.map((s) => [s.url.trim(), s.description]));
+
 interface ProjectModalProps {
   /** Null creates a project. */
   project: Project | null;
@@ -30,7 +35,12 @@ interface ProjectModalProps {
 }
 
 export function ProjectModal(props: ProjectModalProps) {
-  const { project } = props;
+  // As it was when the dialog opened: a refetch behind it must not move the precondition forward,
+  // or saving would silently undo somebody else's change.
+  const [opened] = useState(() => ({ project: props.project, servers: props.servers }));
+  /** The project as this dialog last saved it, so a retry neither creates nor conflicts twice. */
+  const [latest, setLatest] = useState<Project | null>(null);
+  const project = latest ?? opened.project;
   const { documents, projects, transfer } = useGateways();
   const client = useQueryClient();
   const [input, setInput] = useState<ProjectInput>({
@@ -40,7 +50,7 @@ export function ProjectModal(props: ProjectModalProps) {
     links: project?.links ?? [],
   });
   const [servers, setServers] = useState<Server[]>(() =>
-    props.servers.map((entry) => ({ ...entry })),
+    opened.servers.map((entry) => ({ ...entry })),
   );
   const [deleting, setDeleting] = useState(false);
   const set = (changes: Partial<ProjectInput>) => setInput({ ...input, ...changes });
@@ -53,10 +63,16 @@ export function ProjectModal(props: ProjectModalProps) {
         project === null
           ? await projects.create(values)
           : await projects.update(project.id, project.etag, values);
+      // A retry after a later step fails continues from here instead of starting over.
+      setLatest(saved);
       const wanted = servers.filter((server) => server.url.trim() !== '');
-      if (JSON.stringify(wanted) !== JSON.stringify(props.servers)) {
+      if (!sameServers(wanted, opened.servers)) {
         // Servers belong to the document, so a project without one gets an empty one first.
         const current = await documents.current(saved.id);
+        const stored = current === null ? [] : readDocument(current.document).servers;
+        if (!sameServers(stored, opened.servers)) {
+          throw new Error('Someone else changed the API servers. Open this dialog again.');
+        }
         await replaceServers(
           documents,
           saved,

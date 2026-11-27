@@ -1,56 +1,28 @@
 # Feature Parity Checklist
 
-The old frontend is a reference for user-visible capability, not the contract for implementation.
+The released v2.0 is the reference for what people can do. Everything it offered is available:
 
-## Status
+- Sign in with a password or GitLab, sign out, change password, profile picture.
+- Notifications across projects: unread count, mark read, load more, open the request, sound.
+- Projects: list, create, edit, delete; several API servers with an active one; related links.
+- Access: members and teams with a role, a deny list, invitations, administrator override.
+- Requests: map and list, add from cURL or a form, edit, delete, status, tags, parameters, request
+  and response bodies with examples, shapes and component references, share link, copy cURL, who
+  created and last edited.
+- Working together: unsaved-changes warning, conflict comparison, edit locks, notes with mentions,
+  history with restore, changelog.
+- Component schemas, environments and secrets with `.env` import, raw OpenAPI editor.
+- Export, including collections with environment variables.
+- Administration: users, teams, audit trail.
 
-Done and covered by a browser run against the real API:
+Added since v2.0: import with preview and diff, revision history, validation reports, database
+integrity checks and backups.
 
-- Sign in, register, sign out, session restore and expiry, change password.
-- Project list, create, update, delete.
-- Documentation viewer: search, tag navigation, parameters, request bodies, responses, schema fields (following `$ref` on demand) and examples.
-- Import: file or paste, preview, findings report, diff summary, apply with the correct revision, history. cURL, Postman and Insomnia are importable as formats.
-- Export: all four formats, download, history and re-download.
-- Editor: document details, operation summary/description/tags/deprecation, quality report, revision history and restore.
-- Project settings: validation policy, members and roles, sending and accepting invitations.
-- Admin: users, integrity check, backups, session cleanup.
-- Mixed Persian/English text (`dir="auto"` on user content).
+## In the API without a screen
 
-Still to build on top of the existing API:
+v2.0 had none of these:
 
-- Creating, moving and deleting operations and paths.
-- Editor surfaces for parameters, request bodies, responses and examples, component schemas, webhooks, servers, tags and security.
-- Raw OpenAPI document editing (the old app had a code editor).
-- Per-operation notes and discussion (comments).
-- Environment management screens.
-- Activity feed, notifications, presence and edit locks.
-- Mock server controls.
-- Profile editing, active sessions and personal API tokens.
-- Team management, if teams are wanted: the old app had it and the API has no equivalent.
-- Admin restore and compaction controls.
-
-## Must preserve or improve
-
-- Local authentication flow.
-- Profile and password flows.
-- Project dashboard.
-- Project metadata and access management.
-- Documentation viewer.
-- Editor workspace.
-- OpenAPI metadata editor.
-- Paths and operation editors.
-- Request body and response editors.
-- Components/schema editor.
-- cURL import flow, now backed by v3 backend import APIs.
-- Import preview, diff, and apply flow.
-- Export jobs and artifacts.
-- Environment management.
-- Comments, activity, notifications, presence, and locks.
-- Admin tools.
-- Mixed Persian/English title and content rendering.
-
-## Explicit rewrite changes already approved
-
-- Separate docs viewer and editor routes.
-- Dark and light themes from day one.
-- Luma-influenced styling layered over the dark-first brand.
+- Active sessions and personal API tokens.
+- Restoring and compacting from a backup.
+- Mock server.
+- Editing webhooks, security schemes and tags separately (the raw editor covers them).
