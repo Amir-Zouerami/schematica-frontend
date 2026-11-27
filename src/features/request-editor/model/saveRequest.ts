@@ -42,7 +42,10 @@ export function inferBody(body: BodyDraft, before: BodyDraft | null): BodyDraft 
   ) as Record<string, JsonValue>;
   const shape = inferShape(merged, body.shape);
   const list = body.shape.length > 0 ? body.list : Array.isArray(first);
-  return shape === body.shape && list === body.list ? body : { ...body, shape, list };
+  // A shape that differs from its component is the request's own from then on.
+  return shape === body.shape && list === body.list
+    ? body
+    : { ...body, shape, list, component: null };
 }
 
 function withInferredShapes(draft: RequestDraft, before: RequestDraft | null): RequestDraft {

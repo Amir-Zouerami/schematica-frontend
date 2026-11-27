@@ -3,12 +3,15 @@ import { type KeyboardEvent, useState } from 'react';
 
 import { textProblem } from '@/entities/api-document/draft/problems';
 import { emptyBody, exampleText, isJsonType } from '@/entities/api-document/draft/readDraft';
-import { readShape, shapeSchema } from '@/entities/api-document/draft/shape';
+import { componentOf, readShape, shapeSchema } from '@/entities/api-document/draft/shape';
 import { type BodyDraft, draftId } from '@/entities/api-document/draft/types';
+import { bodySchema } from '@/entities/api-document/draft/writeOperation';
+import { componentSchemas } from '@/entities/api-document/model/components';
 import { asObject } from '@/entities/api-document/model/json';
 import { exampleOf } from '@/entities/api-document/model/schema';
 import { inferBody } from '@/features/request-editor/model/saveRequest';
 import { ShapeEditor } from '@/features/request-editor/ui/ShapeEditor';
+import { SchemaCodeArea } from '@/features/schemas/SchemaCodeArea';
 import { isJsonValue, type JsonObject } from '@/shared/types/json';
 import { Segmented } from '@/shared/ui/porcelain/Segmented';
 
@@ -31,12 +34,7 @@ interface BodyEditorProps {
   onChange: (body: BodyDraft) => void;
 }
 
-const schemaOf = (body: BodyDraft) =>
-  JSON.stringify(
-    body.list ? { type: 'array', items: shapeSchema(body.shape) } : shapeSchema(body.shape),
-    null,
-    2,
-  );
+const schemaOf = (body: BodyDraft) => JSON.stringify(bodySchema(body), null, 2);
 
 function formatted(text: string): string | null {
   try {
@@ -102,12 +100,8 @@ export function BodyEditor({ body, before, document, onChange }: BodyEditorProps
       if (!isJsonValue(parsed)) throw new Error('not a schema');
       const schema = asObject(parsed);
       const list = schema['items'] !== undefined;
-      onChange({
-        ...body,
-        list,
-        component: null,
-        shape: readShape(document, list ? schema['items'] : schema),
-      });
+      const item = list ? schema['items'] : schema;
+      onChange({ ...body, list, component: componentOf(item), shape: readShape(document, item) });
       setSchemaError('');
       setView('shape');
     } catch (error) {
@@ -146,7 +140,7 @@ export function BodyEditor({ body, before, document, onChange }: BodyEditorProps
       {view !== 'example' && body.component !== null ? (
         <p className="hint-text">
           This body uses the <b>{body.component}</b> component. Changing the shape here gives this
-          request its own copy; edit the component to change it everywhere.
+          request its own copy; edit the component under Schemas to change it everywhere.
         </p>
       ) : null}
 
@@ -272,14 +266,12 @@ export function BodyEditor({ body, before, document, onChange }: BodyEditorProps
         </>
       ) : (
         <>
-          <textarea
-            className="control control-code"
-            aria-label="JSON Schema"
+          <SchemaCodeArea
+            label="JSON Schema"
             rows={16}
-            dir="ltr"
-            spellCheck={false}
             value={schemaText}
-            onChange={(event) => setSchemaText(event.target.value)}
+            components={componentSchemas(document)}
+            onChange={setSchemaText}
           />
           <div className="row-wrap">
             <span className="error-text">{schemaError}</span>

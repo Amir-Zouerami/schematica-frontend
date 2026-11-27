@@ -111,7 +111,10 @@ describe('writeOperation', () => {
 
   it('keeps the reference of a field nobody touched when the shape changes', () => {
     const result = save((draft) => {
-      draft.body?.shape.push(newField({ name: 'moons', kind: 'integer' }));
+      if (draft.body === null) throw new Error('no body');
+      draft.body.shape.push(newField({ name: 'moons', kind: 'integer' }));
+      // A body edited by hand stops being the component and gets its own schema.
+      draft.body.component = null;
     });
     expect(result).toMatchObject({
       requestBody: {
@@ -128,6 +131,23 @@ describe('writeOperation', () => {
         },
       },
     });
+  });
+
+  it('writes a reference when a component is chosen for a body, alone or as a list', () => {
+    for (const list of [false, true]) {
+      const result = save((draft) => {
+        if (draft.body === null) throw new Error('no body');
+        Object.assign(draft.body, { component: 'Name', list, shape: [] });
+      });
+      const ref = { $ref: '#/components/schemas/Name' };
+      expect(result).toMatchObject({
+        requestBody: {
+          content: {
+            'application/json': { schema: list ? { type: 'array', items: ref } : ref },
+          },
+        },
+      });
+    }
   });
 
   it('stores several responses with one status as named variants that read back', () => {

@@ -47,7 +47,7 @@ function readBody(
     })),
     shape: readShape(document, list ? (asObject(schema)['items'] ?? resolved['items']) : schema),
     list,
-    component: componentOf(schema),
+    component: componentOf(list ? asObject(schema)['items'] : schema),
   };
 }
 

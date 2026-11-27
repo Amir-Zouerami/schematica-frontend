@@ -7,6 +7,7 @@ import type {
 
 import { isJsonType, rawOperationOf } from '@/entities/api-document/draft/readDraft';
 import { shapeSchema } from '@/entities/api-document/draft/shape';
+import { schemaRef } from '@/entities/api-document/model/components';
 import { asArray, asObject, asString } from '@/entities/api-document/model/json';
 import { statusTexts } from '@/entities/api-document/model/labels';
 import { statusExtension, variantsExtension } from '@/entities/api-document/model/readDocument';
@@ -30,11 +31,18 @@ export function readExample(text: string, contentType: string): JsonValue | unde
 const without = (value: JsonObject, ...keys: string[]): JsonObject =>
   Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key)));
 
-const bodySchema = (body: BodyDraft): JsonObject =>
-  body.list ? { type: 'array', items: shapeSchema(body.shape) } : shapeSchema(body.shape);
+/** The schema a body stands for: a reference while it is a component, its own shape otherwise. */
+export function bodySchema(body: BodyDraft): JsonObject {
+  const item =
+    body.component === null ? shapeSchema(body.shape) : { $ref: schemaRef(body.component) };
+  return body.list ? { type: 'array', items: item } : item;
+}
+
+const describesSomething = (body: BodyDraft) => body.component !== null || body.shape.length > 0;
 
 const shapeUnchanged = (body: BodyDraft, before: BodyDraft | null) =>
-  before !== null && same([body.shape, body.list], [before.shape, before.list]);
+  before !== null &&
+  same([body.shape, body.list, body.component], [before.shape, before.list, before.component]);
 
 function writtenExamples(body: BodyDraft): [string, JsonValue][] {
   return body.examples.flatMap((example, index) => {
@@ -48,7 +56,7 @@ function writtenExamples(body: BodyDraft): [string, JsonValue][] {
 function writeMedia(previous: JsonObject, body: BodyDraft, before: BodyDraft | null): JsonObject {
   let media = previous;
   if (!shapeUnchanged(body, before)) {
-    media = { ...media, ...(body.shape.length > 0 ? { schema: bodySchema(body) } : {}) };
+    media = { ...media, ...(describesSomething(body) ? { schema: bodySchema(body) } : {}) };
   }
   if (before !== null && same(body.examples, before.examples)) return media;
   const examples = writtenExamples(body);
@@ -99,10 +107,10 @@ function writeVariants(previous: JsonObject, variants: readonly ResponseDraft[])
     if (variant.body === null) {
       return { name, description: variant.description, contentType: '' };
     }
-    const { contentType, shape } = variant.body;
+    const { contentType } = variant.body;
     const entry = media.get(contentType) ?? { schemas: [], examples: {} };
     media.set(contentType, entry);
-    const schema = shape.length > 0 ? bodySchema(variant.body) : null;
+    const schema = describesSomething(variant.body) ? bodySchema(variant.body) : null;
     if (schema !== null) entry.schemas.push(schema);
     const [first] = writtenExamples(variant.body);
     if (first !== undefined) entry.examples[name] = { summary: name, value: first[1] };
