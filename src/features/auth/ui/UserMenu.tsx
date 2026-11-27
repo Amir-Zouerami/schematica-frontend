@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { ChangePasswordDialog } from '@/features/auth/ui/ChangePasswordDialog';
 import { apiRequest } from '@/shared/api/apiClient';
+import { initials } from '@/shared/lib/initials';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,15 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter((part) => part.length > 0)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
-}
 
 export function UserMenu() {
   const user = useSessionStore((state) => state.user);

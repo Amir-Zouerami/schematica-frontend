@@ -1,7 +1,6 @@
 import { Copy, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
-import { statusLabels } from '@/entities/api-document/model/labels';
 import { curlSnippet, outgoing } from '@/entities/api-document/model/snippets';
 import type { ApiRequest } from '@/entities/api-document/model/types';
 import { PathText } from '@/shared/ui/porcelain/PathText';
@@ -10,11 +9,7 @@ import { Description } from '@/widgets/request-panel/Description';
 import { RequestTab, type CopyFormat } from '@/widgets/request-panel/RequestTab';
 import { ResponseTab } from '@/widgets/request-panel/ResponseTab';
 
-const tabs = [
-  { key: 'request', label: 'Request' },
-  { key: 'response', label: 'Response' },
-] as const;
-type Tab = (typeof tabs)[number]['key'];
+type Tab = 'request' | 'response' | 'notes' | 'history';
 
 interface RequestPanelProps {
   request: ApiRequest;
@@ -24,6 +19,11 @@ interface RequestPanelProps {
   actions?: ReactNode;
   /** Set apart at the far end, for destructive buttons. */
   endActions?: ReactNode;
+  /** Status, lock and anything else that describes the request's state. */
+  state: ReactNode;
+  notes: ReactNode;
+  noteCount: number | null;
+  history: ReactNode;
   onClose: () => void;
 }
 
@@ -31,6 +31,12 @@ export function RequestPanel(props: RequestPanelProps) {
   const { request, server, width, actions, endActions, onClose } = props;
   const [tab, setTab] = useState<Tab>('request');
   const [format, setFormat] = useState<CopyFormat>('JSON');
+  const tabs: readonly { key: Tab; label: string; count?: number | null }[] = [
+    { key: 'request', label: 'Request' },
+    { key: 'response', label: 'Response' },
+    { key: 'notes', label: 'Notes', count: props.noteCount },
+    { key: 'history', label: 'History' },
+  ];
   const url = `${server.replace(/\/$/, '')}${request.path}`;
   const content = request.body?.contents[0] ?? null;
   const call = outgoing(request, server, content, content?.examples[0]?.value ?? null);
@@ -68,9 +74,7 @@ export function RequestPanel(props: RequestPanelProps) {
         </div>
         <div className="title-row">
           <h1 dir="auto">{request.summary}</h1>
-          <span className={`status-mark status-${request.status}`}>
-            {statusLabels[request.status]}
-          </span>
+          <div className="state">{props.state}</div>
         </div>
         <div className="panel-actions">
           {actions}
@@ -89,7 +93,7 @@ export function RequestPanel(props: RequestPanelProps) {
         <Description text={request.description} />
       </header>
       <div className="panel-tabs" role="tablist">
-        {tabs.map(({ key, label }) => (
+        {tabs.map(({ key, label, count }) => (
           <button
             key={key}
             type="button"
@@ -98,14 +102,21 @@ export function RequestPanel(props: RequestPanelProps) {
             onClick={() => setTab(key)}
           >
             {label}
+            {count === undefined || count === null ? null : (
+              <span className="ms-1.5 font-mono text-[11px] font-medium">{count}</span>
+            )}
           </button>
         ))}
       </div>
       <div className={`panel-body ${tab === 'request' ? 'panel-body-sunk' : ''}`} role="tabpanel">
         {tab === 'request' ? (
           <RequestTab request={request} server={server} format={format} onFormat={setFormat} />
-        ) : (
+        ) : tab === 'response' ? (
           <ResponseTab responses={request.responses} />
+        ) : tab === 'notes' ? (
+          props.notes
+        ) : (
+          props.history
         )}
       </div>
     </section>

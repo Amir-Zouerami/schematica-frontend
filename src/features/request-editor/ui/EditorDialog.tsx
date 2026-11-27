@@ -15,6 +15,7 @@ import {
   StaleRequest,
   type Original,
 } from '@/features/request-editor/model/saveRequest';
+import { useEditLock } from '@/features/collaboration/locks';
 import { ConflictDialog } from '@/features/request-editor/ui/ConflictDialog';
 import { CurlPane } from '@/features/request-editor/ui/CurlPane';
 import { RequestForm } from '@/features/request-editor/ui/RequestForm';
@@ -62,6 +63,7 @@ export function EditorDialog(props: EditorDialogProps) {
   const { original } = start;
   const requests = props.document?.model.requests ?? [];
   const raw = props.document?.raw ?? {};
+  const lockWarning = useEditLock(props.projectId, original);
 
   const save = useMutation({
     mutationFn: (input: { draft: RequestDraft; original: Original | null }) =>
@@ -199,6 +201,7 @@ export function EditorDialog(props: EditorDialogProps) {
           </div>
         ) : null}
         <div className="modal-body modal-body-sunk">
+          {lockWarning === null ? null : <p className="locked mb-3">{lockWarning}</p>}
           {mode === 'curl' ? (
             <CurlPane
               command={curl}

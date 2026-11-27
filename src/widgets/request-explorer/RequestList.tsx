@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { useState } from 'react';
 
 import type { TagGroup } from '@/entities/api-document/model/readDocument';
@@ -14,9 +14,18 @@ interface RequestListProps {
   /** Collapsed groups open while searching, so a match is never hidden. */
   searching: boolean;
   onSelect: (key: string) => void;
+  /** Who is editing which request. */
+  locks: ReadonlyMap<string, string>;
 }
 
-export function RequestList({ groups, selected, inset, searching, onSelect }: RequestListProps) {
+export function RequestList({
+  groups,
+  selected,
+  inset,
+  searching,
+  onSelect,
+  locks,
+}: RequestListProps) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
 
   const toggle = (tag: string) =>
@@ -51,6 +60,7 @@ export function RequestList({ groups, selected, inset, searching, onSelect }: Re
                       request={request}
                       selected={request.key === selected}
                       onSelect={onSelect}
+                      editor={locks.get(request.key)}
                     />
                   ))}
                 </div>
@@ -67,10 +77,12 @@ function RequestRow({
   request,
   selected,
   onSelect,
+  editor,
 }: {
   request: ApiRequest;
   selected: boolean;
   onSelect: (key: string) => void;
+  editor: string | undefined;
 }) {
   const statuses = [...new Set(request.responses.map((response) => response.status))];
   return (
@@ -87,6 +99,12 @@ function RequestRow({
           <PathText path={request.path} />
         </span>
       </span>
+      {editor === undefined ? null : (
+        <span className="locked" title={`${editor} is editing`}>
+          <Lock />
+          Editing
+        </span>
+      )}
       {request.status === 'published' ? null : (
         <span className={`status-mark status-${request.status}`}>
           {statusLabels[request.status]}

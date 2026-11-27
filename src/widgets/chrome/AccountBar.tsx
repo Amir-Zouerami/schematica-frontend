@@ -1,13 +1,15 @@
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import type { ReactNode } from 'react';
 
 import { UserMenu } from '@/features/auth/ui/UserMenu';
 
-export function AccountBar() {
+export function AccountBar({ children }: { children?: ReactNode }) {
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === 'dark';
   return (
     <div className="floating account">
+      {children}
       <button
         type="button"
         className="icon-button"
