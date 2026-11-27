@@ -7,6 +7,7 @@ import { MethodBadge } from '@/features/docs/ui/MethodBadge';
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';
 import { Badge } from '@/shared/ui/badge';
+import { Markdown } from '@/shared/ui/markdown';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 interface OperationDetailPanelProps {
@@ -43,9 +44,7 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
           <h2 className="text-xl font-semibold">{detail.summary}</h2>
         ) : null}
         {detail.description !== null ? (
-          <p className="whitespace-pre-wrap text-muted-foreground" dir="auto">
-            {detail.description}
-          </p>
+          <Markdown className="text-muted-foreground" text={detail.description} />
         ) : null}
         {detail.tags.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
@@ -82,8 +81,12 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
                     <td className="px-3 py-2 font-mono text-xs">
                       {typeLabel(parseSchema(parameter.schema))}
                     </td>
-                    <td className="px-3 py-2" dir="auto">
-                      {parameter.description ?? '—'}
+                    <td className="px-3 py-2">
+                      {parameter.description === null ? (
+                        '—'
+                      ) : (
+                        <Markdown text={parameter.description} />
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -100,7 +103,10 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
             {detail.requestBody.required ? <span className="text-destructive">*</span> : null}
           </h3>
           {detail.requestBody.description !== null ? (
-            <p className="text-sm text-muted-foreground">{detail.requestBody.description}</p>
+            <Markdown
+              className="text-sm text-muted-foreground"
+              text={detail.requestBody.description}
+            />
           ) : null}
           <ContentView projectId={projectId} holder={detail.requestBody.rawRequestBody} />
         </section>
@@ -115,9 +121,7 @@ export function OperationDetailPanel({ projectId, method, path }: OperationDetai
                 <Badge variant={statusTone(response.statusCode)} className="font-mono">
                   {response.statusCode}
                 </Badge>
-                <span className="text-sm" dir="auto">
-                  {response.description ?? 'No description.'}
-                </span>
+                <Markdown className="text-sm" text={response.description ?? 'No description.'} />
               </div>
               {response.headerNames.length > 0 ? (
                 <p className="mt-2 text-xs text-muted-foreground">

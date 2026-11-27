@@ -15,6 +15,7 @@ import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
+import { Markdown } from '@/shared/ui/markdown';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 function matches(operation: OperationSummary, term: string) {
@@ -78,9 +79,10 @@ function ProjectDocsPage() {
           <Badge variant="outline">OpenAPI {overview.data.openapiVersion}</Badge>
         </div>
         {overview.data.description !== null ? (
-          <p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground" dir="auto">
-            {overview.data.description}
-          </p>
+          <Markdown
+            className="mt-2 text-sm text-muted-foreground"
+            text={overview.data.description}
+          />
         ) : null}
         {overview.data.servers.length > 0 ? (
           <ul className="mt-3 flex flex-wrap gap-2">

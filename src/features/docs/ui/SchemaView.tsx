@@ -15,6 +15,7 @@ import {
 import { describeError } from '@/shared/api/errors';
 import { Alert } from '@/shared/ui/alert';
 import { Badge } from '@/shared/ui/badge';
+import { Markdown } from '@/shared/ui/markdown';
 import { Skeleton } from '@/shared/ui/skeleton';
 
 interface SchemaViewProps {
@@ -178,9 +179,7 @@ function SchemaNotes({ schema }: { schema: SchemaNode }) {
   return (
     <>
       {schema.description !== undefined ? (
-        <p className="text-xs text-muted-foreground" dir="auto">
-          {schema.description}
-        </p>
+        <Markdown className="text-xs text-muted-foreground" text={schema.description} />
       ) : null}
       {constraints.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5">
