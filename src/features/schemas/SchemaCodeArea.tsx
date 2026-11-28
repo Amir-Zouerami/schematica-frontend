@@ -1,11 +1,16 @@
-import { type KeyboardEvent, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+
+import type { CodeFieldHandle } from '@/shared/ui/code-field/types';
 
 import { type ComponentSchema, schemaRef } from '@/entities/api-document/model/components';
+import { CodeField } from '@/shared/ui/code-field/CodeField';
 
 interface SchemaCodeAreaProps {
   label: string;
   value: string;
   rows: number;
+  /** While the value is being saved. */
+  readOnly?: boolean;
   /** Components that can be referred to. */
   components: readonly ComponentSchema[];
   onChange: (value: string) => void;
@@ -14,7 +19,7 @@ interface SchemaCodeAreaProps {
 /** A JSON Schema text box: `#` offers the components to refer to, Ctrl+Shift+I tidies the JSON. */
 export function SchemaCodeArea(props: SchemaCodeAreaProps) {
   const { value, components, onChange } = props;
-  const area = useRef<HTMLTextAreaElement>(null);
+  const area = useRef<CodeFieldHandle>(null);
   /** Where the `#` that opened the list was typed. */
   const [marker, setMarker] = useState<number | null>(null);
 
@@ -51,15 +56,14 @@ export function SchemaCodeArea(props: SchemaCodeAreaProps) {
 
   return (
     <>
-      <textarea
+      <CodeField
         ref={area}
-        className="control control-code"
-        aria-label={props.label}
+        label={props.label}
         rows={props.rows}
-        dir="ltr"
-        spellCheck={false}
+        language="json"
+        readOnly={props.readOnly === true}
         value={value}
-        onChange={(event) => change(event.target.value, event.target.selectionStart)}
+        onChange={change}
         onKeyDown={onKeyDown}
       />
       {marker === null ? null : (

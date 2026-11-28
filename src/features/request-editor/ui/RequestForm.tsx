@@ -18,6 +18,7 @@ import {
 } from '@/entities/api-document/model/types';
 import { OptionalBody } from '@/features/request-editor/ui/BodyEditor';
 import { MarkdownField } from '@/features/request-editor/ui/MarkdownField';
+import { CodeField } from '@/shared/ui/code-field/CodeField';
 
 const parameterTypes = [
   'string',
@@ -91,17 +92,18 @@ export function RequestForm({ draft, before, document, knownTags, onChange }: Re
               </button>
             ))}
           </div>
-          <label className="labelled">
+          <div className="labelled">
             Path
-            <input
-              className="control control-code"
-              dir="ltr"
+            <CodeField
+              label="Path"
+              rows={1}
+              singleLine
               placeholder="/planets/{planetId}"
-              aria-invalid={invalidPath !== null}
+              invalid={invalidPath !== null}
               value={draft.path}
-              onChange={(event) => setPath(event.target.value)}
+              onChange={setPath}
             />
-          </label>
+          </div>
           {invalidPath !== null ? (
             <p className="error-text">{invalidPath}</p>
           ) : (

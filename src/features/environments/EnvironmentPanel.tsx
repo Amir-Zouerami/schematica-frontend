@@ -15,6 +15,7 @@ import { type VariableDraft, VariableForm } from '@/features/environments/Variab
 import { keep, mergeEntries, withVariables } from '@/features/environments/variables';
 import { isStaleWrite } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
+import { CodeField } from '@/shared/ui/code-field/CodeField';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
 import { copyText, toast } from '@/shared/ui/porcelain/toast';
@@ -223,17 +224,16 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
 
       {importing === null ? null : (
         <div className="inline-form">
-          <label className="labelled">
+          <div className="labelled">
             Import from .env
-            <textarea
-              className="control control-code"
+            <CodeField
+              label="Import from .env"
               rows={5}
-              dir="ltr"
               placeholder={'API_KEY=12345\nBASE_URL=https://api.example.com'}
               value={importing}
-              onChange={(event) => setImporting(event.target.value)}
+              onChange={setImporting}
             />
-          </label>
+          </div>
           <p className="hint-text">Lines starting with # are ignored. New keys are secrets.</p>
           <div className="row-wrap justify-end">
             <button

@@ -12,6 +12,7 @@ import { guessFormat, importFormatLabels } from '@/features/transfer/formats';
 import { isStaleWrite } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDateTime } from '@/shared/lib/formatDate';
+import { CodeField } from '@/shared/ui/code-field/CodeField';
 import { Drawer } from '@/shared/ui/porcelain/Drawer';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { toast } from '@/shared/ui/porcelain/toast';
@@ -125,21 +126,19 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
             }}
           />
         </label>
-        <label className="labelled">
+        <div className="labelled">
           Content
-          <textarea
-            className="control control-code"
+          <CodeField
+            label="Content"
             rows={9}
-            dir="auto"
-            spellCheck={false}
             placeholder="Paste a document, a collection or a cURL command."
             value={content}
-            onChange={(event) => {
-              setContent(event.target.value);
+            onChange={(next) => {
+              setContent(next);
               restart();
             }}
           />
-        </label>
+        </div>
         <button
           type="button"
           className="button button-main"

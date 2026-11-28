@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { type KeyboardEvent, useState } from 'react';
+import { useState } from 'react';
 
 import { textProblem } from '@/entities/api-document/draft/problems';
 import { emptyBody, exampleText, isJsonType } from '@/entities/api-document/draft/readDraft';
@@ -13,6 +13,7 @@ import { inferBody } from '@/features/request-editor/model/saveRequest';
 import { ShapeEditor } from '@/features/request-editor/ui/ShapeEditor';
 import { SchemaCodeArea } from '@/features/schemas/SchemaCodeArea';
 import { isJsonValue, type JsonObject } from '@/shared/types/json';
+import { CodeField } from '@/shared/ui/code-field/CodeField';
 import { Segmented } from '@/shared/ui/porcelain/Segmented';
 
 const contentTypes = [
@@ -211,16 +212,14 @@ export function BodyEditor({ body, before, document, onChange }: BodyEditorProps
               </button>
             ) : null}
           </div>
-          <textarea
-            className="control control-code"
-            aria-label="Example body"
+          <CodeField
+            label="Example body"
             rows={14}
-            dir="ltr"
-            spellCheck={false}
+            language={json ? 'json' : 'text'}
             placeholder="Paste a real body here. The shape and JSON Schema are worked out from it."
-            aria-invalid={problem !== null}
+            invalid={problem !== null}
             value={example.text}
-            onChange={(event) => setExample({ text: event.target.value })}
+            onChange={(text) => setExample({ text })}
             onBlur={infer}
             onKeyDown={onKeyDown}
           />

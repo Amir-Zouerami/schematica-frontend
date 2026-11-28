@@ -1,4 +1,5 @@
 import { draftFromCurl } from '@/entities/api-document/draft/fromCurl';
+import { CodeField } from '@/shared/ui/code-field/CodeField';
 import { CodeBlock } from '@/shared/ui/porcelain/CodeBlock';
 import { PathText } from '@/shared/ui/porcelain/PathText';
 import { Verb } from '@/shared/ui/porcelain/Verb';
@@ -55,15 +56,12 @@ export function CurlPane(props: { command: string; onChange: (command: string) =
   return (
     <div className="edit-columns">
       <div>
-        <textarea
-          className="control control-code"
-          aria-label="cURL command"
+        <CodeField
+          label="cURL command"
           rows={18}
-          dir="ltr"
-          spellCheck={false}
           placeholder={`curl -X POST 'https://api.example.com/moons' -H 'Content-Type: application/json' -d '{"name":"Io"}'`}
           value={props.command}
-          onChange={(event) => props.onChange(event.target.value)}
+          onChange={props.onChange}
         />
         <div className="row-wrap">
           <button

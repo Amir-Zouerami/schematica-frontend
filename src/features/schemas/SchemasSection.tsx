@@ -227,6 +227,7 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
                 <SchemaCodeArea
                   label="JSON Schema"
                   rows={18}
+                  readOnly={save.isPending}
                   value={form.text}
                   components={components.filter((component) => component.name !== form.original)}
                   onChange={(text) => setForm({ ...form, text })}
