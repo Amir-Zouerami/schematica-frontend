@@ -1,3 +1,7 @@
+<p align="center">
+	<img src="public/logo.svg" width="96" height="96" alt="Schematica logo">
+</p>
+
 # Schematica Frontend
 
 The web app for Schematica: React 19, Vite, TypeScript, Tailwind CSS 4 and a few Radix primitives.
