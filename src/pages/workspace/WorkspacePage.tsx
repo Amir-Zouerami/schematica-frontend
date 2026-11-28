@@ -17,6 +17,7 @@ import { ImportDrawer } from '@/features/transfer/ImportDrawer';
 import { RequestsSection } from '@/pages/workspace/RequestsSection';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
+import { Modal } from '@/shared/ui/porcelain/Modal';
 import { AccountBar } from '@/widgets/chrome/AccountBar';
 import { Brand } from '@/widgets/chrome/Brand';
 
@@ -31,6 +32,19 @@ const sections = [
 ] as const;
 type Section = (typeof sections)[number][0];
 type Overlay = 'new' | 'import' | 'export' | 'access' | 'spec' | 'project';
+
+/** The editor is a large download, so something has to answer the click while it arrives. */
+function EditorLoading({ onClose }: { onClose: () => void }) {
+  return (
+    <Modal title="OpenAPI" onClose={onClose}>
+      <div className="modal-body">
+        <p className="empty" role="status">
+          Loading the editor…
+        </p>
+      </div>
+    </Modal>
+  );
+}
 
 /** One project: its sections, and the tools in the dock. */
 function Workspace({ projectId }: { projectId: string }) {
@@ -111,7 +125,7 @@ function Workspace({ projectId }: { projectId: string }) {
         />
       ) : null}
       {overlay === 'spec' ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<EditorLoading onClose={close} />}>
           <SpecModal projectId={projectId} projectName={name} canEdit={canEdit} onClose={close} />
         </Suspense>
       ) : null}

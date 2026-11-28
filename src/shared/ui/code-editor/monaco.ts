@@ -1,13 +1,22 @@
 import 'monaco-editor/features/register.all';
-import 'monaco-editor/languages/features/json/register';
+import { shikiToMonaco } from '@shikijs/monaco';
 import * as monaco from 'monaco-editor/editor/editor.api';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
+import { jsonDefaults } from 'monaco-editor/languages/features/json/register';
+
+import { loadHighlighter } from '@/shared/lib/highlight';
 
 // The workers are bundled with the app, so nothing is fetched from another host.
 self.MonacoEnvironment = {
   getWorker: (_, label) => (label === 'json' ? new JsonWorker() : new EditorWorker()),
 };
+
+// GitHub's colouring, from the grammar and themes the code blocks use, so both read alike. Monaco's
+// own JSON colouring is switched off so it does not take over again; its checking stays on.
+jsonDefaults.setModeConfiguration({ ...jsonDefaults.modeConfiguration, tokens: false });
+// Awaited here, so an editor is never drawn in the wrong colours first.
+shikiToMonaco(await loadHighlighter(), monaco);
 
 export { monaco };
 
@@ -20,4 +29,4 @@ export const editorOptions: monaco.editor.IStandaloneEditorConstructionOptions =
   fixedOverflowWidgets: true,
 };
 
-export const editorTheme = (dark: boolean) => (dark ? 'vs-dark' : 'vs');
+export const editorTheme = (dark: boolean) => (dark ? 'github-dark' : 'github-light');

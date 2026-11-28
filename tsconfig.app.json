@@ -24,7 +24,9 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // The name @shikijs/monaco types against; it is the same API as the package we use.
+      "monaco-editor-core": ["./node_modules/monaco-editor/esm/vs/editor/editor.api.d.ts"]
     }
   },
   "include": ["src"]
