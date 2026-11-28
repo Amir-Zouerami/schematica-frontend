@@ -1,4 +1,11 @@
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 export interface View {
   x: number;
@@ -34,7 +41,8 @@ export function usePanZoom(
   const held = useRef(new Map<number, { x: number; y: number }>());
   const { width, height } = content;
   const focusRef = useRef(focus);
-  useEffect(() => {
+  // Recorded before the browser measures: Firefox reports the new size before passive effects run.
+  useLayoutEffect(() => {
     focusRef.current = focus;
   }, [focus]);
 
