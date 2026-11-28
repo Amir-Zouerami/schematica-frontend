@@ -37,7 +37,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
   const [importing, setImporting] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ name: string; base: Environment } | null>(null);
   const [shown, setShown] = useState<ReadonlyMap<string, string>>(new Map());
-  const [deleting, setDeleting] = useState<'environment' | Variable | null>(null);
+  const [deleting, setDeleting] = useState<{ environment: Environment } | Variable | null>(null);
   const refresh = () => client.invalidateQueries({ queryKey: queryKeys.environments(projectId) });
 
   const write = useMutation({
@@ -62,12 +62,13 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
     },
   });
   const remove = useMutation({
-    mutationFn: () => environments.remove(projectId, environment.id),
+    mutationFn: (base: Environment) => environments.remove(projectId, base),
     onSuccess: async () => {
       setDeleting(null);
       onDeleted();
       await refresh();
     },
+    onError: refresh,
   });
   const read = useMutation({
     mutationFn: async (variable: Variable) =>
@@ -210,7 +211,11 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
         <button
           type="button"
           className="button button-small button-danger"
-          onClick={() => setDeleting('environment')}
+          onClick={() => {
+            remove.reset();
+            // The version being decided about, even if a newer one arrives while deciding.
+            setDeleting({ environment });
+          }}
         >
           Delete
         </button>
@@ -340,13 +345,13 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
 
       {deleting === null ? null : (
         <ConfirmModal
-          title={deleting === 'environment' ? 'Delete environment?' : 'Delete variable?'}
+          title={'environment' in deleting ? 'Delete environment?' : 'Delete variable?'}
           confirmLabel="Delete"
           pending={remove.isPending || write.isPending}
           error={remove.error?.message ?? null}
           onConfirm={() =>
-            deleting === 'environment'
-              ? remove.mutate()
+            'environment' in deleting
+              ? remove.mutate(deleting.environment)
               : write.mutate({
                   base: environment,
                   input: withVariables(
@@ -357,7 +362,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
           }
           onCancel={() => setDeleting(null)}
         >
-          {deleting === 'environment' ? (
+          {'environment' in deleting ? (
             <>
               <bdi>{environment.name}</bdi> and all its variables will be removed.
             </>

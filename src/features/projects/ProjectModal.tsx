@@ -94,7 +94,10 @@ export function ProjectModal(props: ProjectModalProps) {
     onError: () => client.invalidateQueries({ queryKey: queryKeys.projects.all() }),
   });
   const remove = useMutation({
-    mutationFn: () => projects.remove(project?.id ?? ''),
+    // Against the version this dialog shows, so a project somebody just changed is not removed unseen.
+    mutationFn: async () => {
+      if (project !== null) await projects.remove(project);
+    },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: queryKeys.projects.all() });
       toast('Project deleted');

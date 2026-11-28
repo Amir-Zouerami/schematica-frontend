@@ -53,8 +53,11 @@ export function createHttpEnvironmentGateway(http: HttpClient): EnvironmentGatew
         body: bodyOf(input),
       });
     },
-    remove: async (projectId, environmentId) => {
-      await http.send(`${root(projectId)}/${environmentId}`, { method: 'DELETE' });
+    remove: async (projectId, environment) => {
+      await http.send(`${root(projectId)}/${environment.id}`, {
+        method: 'DELETE',
+        headers: ifMatch(environment.etag),
+      });
     },
     reveal: async (projectId, environmentId, key) =>
       (

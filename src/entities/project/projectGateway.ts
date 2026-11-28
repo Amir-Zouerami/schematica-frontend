@@ -36,5 +36,6 @@ export interface ProjectGateway {
   get(projectId: string, signal?: AbortSignal): Promise<Project>;
   create(input: ProjectInput): Promise<Project>;
   update(projectId: string, etag: string, input: ProjectInput): Promise<Project>;
-  remove(projectId: string): Promise<void>;
+  /** Refused if the project changed since this version of it was loaded. */
+  remove(project: Pick<Project, 'id' | 'etag'>): Promise<void>;
 }

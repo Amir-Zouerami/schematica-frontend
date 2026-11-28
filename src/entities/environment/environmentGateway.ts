@@ -34,6 +34,7 @@ export interface EnvironmentGateway {
   list(projectId: string, signal?: AbortSignal): Promise<Environment[]>;
   create(projectId: string, input: EnvironmentInput): Promise<Environment>;
   update(projectId: string, environment: Environment, input: EnvironmentInput): Promise<void>;
-  remove(projectId: string, environmentId: string): Promise<void>;
+  /** Refused if the environment changed since this version of it was loaded. */
+  remove(projectId: string, environment: Pick<Environment, 'id' | 'etag'>): Promise<void>;
   reveal(projectId: string, environmentId: string, key: string): Promise<string>;
 }

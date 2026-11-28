@@ -45,8 +45,11 @@ export function createHttpProjectGateway(http: HttpClient): ProjectGateway {
           headers: ifMatch(etag),
         })
       ).data,
-    remove: async (projectId) => {
-      await http.send(`/projects/${projectId}`, { method: 'DELETE' });
+    remove: async (project) => {
+      await http.send(`/projects/${project.id}`, {
+        method: 'DELETE',
+        headers: ifMatch(project.etag),
+      });
     },
   };
 }
