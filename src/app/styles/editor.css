@@ -560,6 +560,10 @@
   .pick-row[aria-current='true'] {
     background: var(--link-soft);
   }
+  /* A name on its own line reads in its own direction but starts where the others do. */
+  :is(bdi.block, .pick-row b, .pick-row small) {
+    text-align: left;
+  }
   .pick-row b {
     display: block;
     color: var(--strong);

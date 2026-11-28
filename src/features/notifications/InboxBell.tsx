@@ -9,6 +9,7 @@ import { useGateways } from '@/entities/gateways/gateways';
 import { Avatar } from '@/entities/people/Avatar';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDate } from '@/shared/lib/formatDate';
+import { plainText } from '@/shared/lib/plainText';
 import { playChime } from '@/shared/lib/playChime';
 import { readPreference, writePreference } from '@/shared/lib/preferences';
 import { projectRoute } from '@/shared/lib/projectRoute';
@@ -116,7 +117,7 @@ export function InboxBell() {
                 {notification.title}
               </span>
               <span className="line-clamp-2 block" dir="auto">
-                {notification.body}
+                {plainText(notification.body)}
               </span>
               <small className="text-[var(--dim)]">{formatDate(notification.createdAt)}</small>
             </span>
