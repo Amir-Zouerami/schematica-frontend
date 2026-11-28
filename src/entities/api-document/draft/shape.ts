@@ -6,7 +6,14 @@ import {
   fieldKinds,
   type ShapeField,
 } from '@/entities/api-document/draft/types';
-import { asArray, asObject, asString, asText, isObject } from '@/entities/api-document/model/json';
+import {
+  asArray,
+  asObject,
+  asString,
+  asText,
+  isObject,
+  member,
+} from '@/entities/api-document/model/json';
 import { dereference, refName, resolveSchema } from '@/entities/api-document/model/refs';
 
 export const newField = (overrides: Partial<ShapeField> = {}): ShapeField => ({
@@ -77,7 +84,7 @@ export function readShape(
     const property = asObject(value);
     const list = isListSchema(property);
     const leaf = list ? asObject(property['items']) : property;
-    const declared = asObject(written[name] ?? withoutMarkers(property));
+    const declared = asObject(member(written, name) ?? withoutMarkers(property));
     const rawLeaf = list ? declared['items'] : declared;
     const field = newField({
       name,
@@ -181,9 +188,9 @@ const asRecord = (value: JsonValue): JsonObject =>
  */
 export function inferShape(example: JsonValue, previous: readonly ShapeField[]): ShapeField[] {
   const sample = asRecord(example);
-  const kept = previous.filter((field) => field.fixed || field.name in sample);
+  const kept = previous.filter((field) => field.fixed || Object.hasOwn(sample, field.name));
   const updated = kept.map((field) => {
-    const value = sample[field.name];
+    const value = member(sample, field.name);
     if (value === undefined) return field;
     const next = field.fixed ? field : { ...field, ...guess(value) };
     if (next.kind !== 'object') return next;

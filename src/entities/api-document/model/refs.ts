@@ -5,12 +5,23 @@ import { asArray, asObject, asString, isObject } from '@/entities/api-document/m
 /** Deeper structures are cut off, which also ends schemas that refer to themselves. */
 const maximumDepth = 12;
 
+/** One part of a pointer. A `%` that starts no escape is just a `%` in a name. */
+function unescapePart(part: string): string {
+  let text = part;
+  try {
+    text = decodeURIComponent(part);
+  } catch {
+    // Kept as written.
+  }
+  return text.replaceAll('~1', '/').replaceAll('~0', '~');
+}
+
 function pointer(document: JsonObject, ref: string): JsonValue | undefined {
   if (!ref.startsWith('#/')) return undefined;
   return ref
     .slice(2)
     .split('/')
-    .map((part) => decodeURIComponent(part).replaceAll('~1', '/').replaceAll('~0', '~'))
+    .map((part) => unescapePart(part))
     .reduce<JsonValue | undefined>((node, part) => asObject(node)[part], document);
 }
 
