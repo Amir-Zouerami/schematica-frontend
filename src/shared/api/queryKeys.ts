@@ -6,6 +6,7 @@ export const queryKeys = {
   me: () => ['auth', 'me'] as const,
   externalSignIn: (token: string | undefined) => ['auth', 'external', token] as const,
   systemInfo: () => ['system-info'] as const,
+  signUpOptions: () => ['sign-up-options'] as const,
 
   people: () => ['people'] as const,
   teams: () => ['teams'] as const,
@@ -42,6 +43,7 @@ export const queryKeys = {
 
   admin: {
     users: () => ['admin', 'users'] as const,
+    signUpSettings: () => ['admin', 'sign-up-settings'] as const,
     audit: (page: number, filter: object) => ['admin', 'audit', page, filter] as const,
     integrity: () => ['admin', 'integrity'] as const,
     backups: () => ['admin', 'backups'] as const,

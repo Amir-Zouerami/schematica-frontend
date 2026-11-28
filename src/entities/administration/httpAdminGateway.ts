@@ -5,11 +5,12 @@ import type {
   AuditEvent,
   Backup,
   IntegrityReport,
+  SignUpSettings,
 } from '@/entities/administration/adminGateway';
-import type { HttpClient } from '@/shared/api/httpClient';
 
 import { userSchema } from '@/entities/auth/userSchema';
 import { teamSchema } from '@/entities/people/teamSchema';
+import { type HttpClient, ifMatch } from '@/shared/api/httpClient';
 import { pageMetaSchema } from '@/shared/api/pageSchema';
 
 const auditSchema: z.ZodType<AuditEvent> = z.object({
@@ -38,8 +39,22 @@ const backupSchema: z.ZodType<Backup> = z.object({
   sizeBytes: z.number(),
 });
 
+const signUpSettingsSchema: z.ZodType<SignUpSettings> = z.object({
+  password: z.boolean(),
+  external: z.boolean(),
+});
+
 export function createHttpAdminGateway(http: HttpClient): AdminGateway {
   return {
+    signUpSettings: async (signal) =>
+      (await http.read('/admin/sign-up-settings', signUpSettingsSchema, { signal })).data,
+    updateSignUpSettings: async (changes) =>
+      (
+        await http.read('/admin/sign-up-settings', signUpSettingsSchema, {
+          method: 'PATCH',
+          body: { ...changes },
+        })
+      ).data,
     users: async (signal) =>
       (await http.read('/admin/users', z.object({ items: z.array(userSchema) }), { signal })).data
         .items,
@@ -56,8 +71,12 @@ export function createHttpAdminGateway(http: HttpClient): AdminGateway {
     },
     createTeam: async (input) =>
       (await http.read('/admin/teams', teamSchema, { method: 'POST', body: { ...input } })).data,
-    updateTeam: async (teamId, change) => {
-      await http.send(`/admin/teams/${teamId}`, { method: 'PATCH', body: { ...change } });
+    updateTeam: async (team, change) => {
+      await http.send(`/admin/teams/${team.id}`, {
+        method: 'PATCH',
+        headers: ifMatch(team.etag),
+        body: { ...change },
+      });
     },
     deleteTeam: async (teamId) => {
       await http.send(`/admin/teams/${teamId}`, { method: 'DELETE' });

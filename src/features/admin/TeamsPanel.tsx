@@ -7,6 +7,7 @@ import { useGateways } from '@/entities/gateways/gateways';
 import { teamsQuery } from '@/entities/people/queries';
 import { adminUsersQuery } from '@/features/admin/queries';
 import { TeamForm } from '@/features/admin/TeamForm';
+import { isStaleWrite } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { usePaged } from '@/shared/lib/usePaged';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
@@ -25,10 +26,16 @@ export function TeamsPanel() {
   const save = useMutation({
     mutationFn: async (input: { name: string; memberIds: string[] }) => {
       if (editing === 'new') await admin.createTeam(input);
-      else if (editing !== null) await admin.updateTeam(editing.id, input);
+      // `editing` is the team as it was when the form opened, so its version is checked.
+      else if (editing !== null) await admin.updateTeam(editing, input);
     },
     onSuccess: async () => {
       setEditing(null);
+      await refresh();
+    },
+    onError: async (error) => {
+      // Their version is about to be shown, so what was typed against the old one closes.
+      if (isStaleWrite(error)) setEditing(null);
       await refresh();
     },
   });
@@ -79,7 +86,13 @@ export function TeamsPanel() {
           onCancel={() => setEditing(null)}
         />
       )}
-      <ErrorText errors={[teams.error, users.error, save.error]} />
+      {isStaleWrite(save.error) ? (
+        <p className="error-text" role="alert">
+          Someone else changed this team. Their version is shown now; make your change again.
+        </p>
+      ) : (
+        <ErrorText errors={[teams.error, users.error, save.error]} />
+      )}
       {list.items.map((team) => (
         <div key={team.id} className="member">
           <span className="member-name">

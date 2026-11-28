@@ -34,7 +34,17 @@ export interface Backup {
   sizeBytes: number;
 }
 
+/** Which ways a person may create their own account. */
+export interface SignUpSettings {
+  password: boolean;
+  /** By signing in through GitLab for the first time. */
+  external: boolean;
+}
+
 export interface AdminGateway {
+  signUpSettings(signal?: AbortSignal): Promise<SignUpSettings>;
+  /** Only the switches given are changed. */
+  updateSignUpSettings(changes: Partial<SignUpSettings>): Promise<SignUpSettings>;
   users(signal?: AbortSignal): Promise<User[]>;
   createUser(input: {
     email: string;
@@ -49,7 +59,11 @@ export interface AdminGateway {
   resetPassword(userId: string, password: string): Promise<void>;
   setPicture(userId: string, data: string): Promise<void>;
   createTeam(input: { name: string; memberIds: string[] }): Promise<Team>;
-  updateTeam(teamId: string, change: { name?: string; memberIds?: string[] }): Promise<void>;
+  /** Refused if the team changed since `team` was loaded. */
+  updateTeam(
+    team: Pick<Team, 'id' | 'etag'>,
+    change: { name?: string; memberIds?: string[] },
+  ): Promise<void>;
   deleteTeam(teamId: string): Promise<void>;
   auditEvents(page: number, filter: AuditFilter, signal?: AbortSignal): Promise<Page<AuditEvent>>;
   integrity(signal?: AbortSignal): Promise<IntegrityReport>;

@@ -13,7 +13,7 @@ The released v2.0 is the reference for what people can do. Everything it offered
   history with restore, changelog.
 - Component schemas, environments and secrets with `.env` import, raw OpenAPI editor.
 - Export, including collections with environment variables.
-- Administration: users, teams, audit trail.
+- Administration: users (including creating accounts), teams (edits checked with `If-Match`), who may sign up, audit trail.
 
 Added since v2.0: import with preview and diff, revision history, validation reports, database
 integrity checks and backups.

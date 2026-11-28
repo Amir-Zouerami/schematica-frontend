@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { AuditPanel } from '@/features/admin/AuditPanel';
 import { MaintenancePanel } from '@/features/admin/MaintenancePanel';
+import { SignUpPanel } from '@/features/admin/SignUpPanel';
 import { TeamsPanel } from '@/features/admin/TeamsPanel';
 import { UsersPanel } from '@/features/admin/UsersPanel';
 import { Modal } from '@/shared/ui/porcelain/Modal';
@@ -9,6 +10,7 @@ import { Modal } from '@/shared/ui/porcelain/Modal';
 const tabs = [
   { key: 'users', label: 'Users', Panel: UsersPanel },
   { key: 'teams', label: 'Teams', Panel: TeamsPanel },
+  { key: 'sign-up', label: 'Sign-up', Panel: SignUpPanel },
   { key: 'audit', label: 'Audit trail', Panel: AuditPanel },
   { key: 'maintenance', label: 'Maintenance', Panel: MaintenancePanel },
 ] as const;
