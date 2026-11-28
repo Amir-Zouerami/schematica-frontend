@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import type { SignUpSettings } from '@/entities/administration/adminGateway';
 
@@ -19,16 +20,19 @@ export function SignUpPanel() {
     queryKey: queryKeys.systemInfo(),
     queryFn: ({ signal }) => auth.systemInfo(signal),
   });
+  // Held here, not read from the mutation, so a click shows in the same render.
+  const [chosen, setChosen] = useState<Partial<SignUpSettings>>({});
   const save = useMutation({
     mutationFn: (changes: Partial<SignUpSettings>) => admin.updateSignUpSettings(changes),
     onSuccess: (saved) => {
       client.setQueryData(queryKeys.admin.signUpSettings(), saved);
       toast('Saved');
     },
+    // A refused change falls back to what the server holds.
+    onSettled: () => setChosen({}),
   });
 
-  // A click shows at once; a refused change falls back to what the server holds.
-  const shown = { ...settings.data, ...(save.isPending ? save.variables : {}) };
+  const shown = { ...settings.data, ...chosen };
 
   const option = (name: keyof SignUpSettings, label: string, hint: string) => (
     <div>
@@ -37,7 +41,11 @@ export function SignUpPanel() {
           type="checkbox"
           checked={shown[name] === true}
           disabled={settings.data === undefined || save.isPending}
-          onChange={(event) => save.mutate({ [name]: event.target.checked })}
+          onChange={(event) => {
+            const change = { [name]: event.target.checked };
+            setChosen(change);
+            save.mutate(change);
+          }}
         />
         {label}
       </label>

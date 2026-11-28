@@ -38,6 +38,10 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
   const document = useQuery(query);
   const [search, setSearch] = useState('');
   const [form, setForm] = useState<SchemaForm | null>(null);
+  /** The form as it was opened, to tell whether anything was typed. */
+  const [opened, setOpened] = useState<SchemaForm | null>(null);
+  /** Asked for while there were unsaved changes, and waiting for the answer. */
+  const [leavingFor, setLeavingFor] = useState<SchemaForm | null>(null);
   /** The revision the form was read from, so saving never undoes a change made since. */
   const [etag, setEtag] = useState<string | null>(null);
   const [tab, setTab] = useState<'metadata' | 'schema'>('schema');
@@ -51,11 +55,20 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
 
   const open = (next: SchemaForm) => {
     setForm(next);
+    setOpened(next);
+    setLeavingFor(null);
     setEtag(document.data?.etag ?? null);
     save.reset();
     remove.reset();
   };
   const refresh = () => client.invalidateQueries({ queryKey: query.queryKey });
+  const dirty = JSON.stringify(form) !== JSON.stringify(opened);
+  const choose = (next: SchemaForm) => {
+    if (next.original !== null && next.original === form?.original) return;
+    if (dirty) setLeavingFor(next);
+    else open(next);
+    if (next.original === null) setTab('metadata');
+  };
 
   const save = useMutation({
     mutationFn: async (draft: SchemaForm) => {
@@ -78,10 +91,14 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
       }
       return { name, schema };
     },
-    onSuccess: async ({ name, schema }, draft) => {
+    onSuccess: async ({ name }, draft) => {
       await refresh();
+      // Form and version come from one read, so a save made in between is shown, not overwritten.
       const latest = await client.ensureQueryData(query);
-      setForm(schemaFormOf({ name, schema, description: draft.description.trim() }));
+      const saved = componentSchemas(latest?.document ?? {}).find((entry) => entry.name === name);
+      const next = saved === undefined ? null : schemaFormOf(saved);
+      setForm(next);
+      setOpened(next);
       setEtag(latest?.etag ?? null);
       toast(draft.original === null ? 'Schema created' : 'Schema saved');
     },
@@ -92,6 +109,7 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
     onSuccess: async () => {
       setDeleting(false);
       setForm(null);
+      setOpened(null);
       await refresh();
       toast('Schema deleted');
     },
@@ -100,8 +118,10 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
 
   const reload = () => {
     const latest = components.find((component) => component.name === form?.original);
-    if (latest === undefined) setForm(null);
-    else open(schemaFormOf(latest));
+    if (latest === undefined) {
+      setForm(null);
+      setOpened(null);
+    } else open(schemaFormOf(latest));
   };
   const stale = isStaleWrite(save.error) || isStaleWrite(remove.error);
 
@@ -121,10 +141,7 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
             <button
               type="button"
               className="button button-small button-main"
-              onClick={() => {
-                open(newSchemaForm());
-                setTab('metadata');
-              }}
+              onClick={() => choose(newSchemaForm())}
             >
               <Plus className="size-3.5" />
               Create
@@ -141,7 +158,7 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
             type="button"
             className="pick-row"
             aria-current={form?.original === component.name}
-            onClick={() => open(schemaFormOf(component))}
+            onClick={() => choose(schemaFormOf(component))}
           >
             <b dir="auto">{component.name}</b>
             <small dir="auto">{component.description}</small>
@@ -250,6 +267,16 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
         )}
       </section>
 
+      {leavingFor === null ? null : (
+        <ConfirmModal
+          title="Discard unsaved changes?"
+          confirmLabel="Discard changes"
+          onConfirm={() => open(leavingFor)}
+          onCancel={() => setLeavingFor(null)}
+        >
+          The schema you are editing has changes that were not saved.
+        </ConfirmModal>
+      )}
       {deleting && form !== null && form.original !== null ? (
         <ConfirmModal
           title="Delete schema?"

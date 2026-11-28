@@ -14,6 +14,7 @@ import { isStaleWrite } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { Drawer } from '@/shared/ui/porcelain/Drawer';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
+import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
 import { toast } from '@/shared/ui/porcelain/toast';
 
 interface AccessDrawerProps {
@@ -33,6 +34,8 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
   /** Unsaved changes, with the version they were made on. Null while nothing was changed. */
   const [draft, setDraft] = useState<VersionedAccessList | null>(null);
   const current = draft ?? list.data;
+  const [leaving, setLeaving] = useState(false);
+  const close = () => (draft === null ? onClose() : setLeaving(true));
 
   const save = useMutation({
     mutationFn: (next: VersionedAccessList) => access.replace(projectId, next.etag, next),
@@ -82,7 +85,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
     teams.data?.find((team) => team.id === teamId)?.name ?? 'Unknown team';
 
   return (
-    <Drawer title="Who can do what" onClose={onClose}>
+    <Drawer title="Who can do what" onClose={close}>
       {current === undefined ? (
         <>
           <p className="empty">Loading…</p>
@@ -203,6 +206,16 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
           <InvitationsPanel projectId={projectId} canManage={canManage} />
         </div>
       )}
+      {leaving ? (
+        <ConfirmModal
+          title="Discard unsaved changes?"
+          confirmLabel="Discard changes"
+          onConfirm={onClose}
+          onCancel={() => setLeaving(false)}
+        >
+          The access list has changes that were not saved.
+        </ConfirmModal>
+      ) : null}
     </Drawer>
   );
 }
