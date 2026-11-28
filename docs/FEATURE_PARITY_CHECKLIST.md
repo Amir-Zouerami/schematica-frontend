@@ -3,6 +3,7 @@
 The released v2.0 is the reference for what people can do. Everything it offered is available:
 
 - Sign in with a password or GitLab, sign out, change password, profile picture.
+- Confirm an email address by a mailed link, or have an administrator confirm it.
 - Notifications across projects: unread count, mark read, load more, open the request, sound.
 - Projects: list, create, edit, delete; several API servers with an active one; related links.
 - Access: members and teams with a role, a deny list, invitations, administrator override.

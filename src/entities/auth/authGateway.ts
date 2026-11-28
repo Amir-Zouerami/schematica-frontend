@@ -9,6 +9,8 @@ export interface User {
   createdAt: string;
   updatedAt: string;
   lastLoginAt: string | null;
+  /** Invitations only reach a confirmed address. */
+  emailVerified: boolean;
 }
 
 export interface Session {
@@ -19,7 +21,7 @@ export interface Session {
 
 export interface SystemInfo {
   application: { name: string; version: string };
-  auth: { gitlabEnabled: boolean };
+  auth: { gitlabEnabled: boolean; emailVerificationByMail: boolean };
 }
 
 export interface SignUpOptions {
@@ -37,6 +39,10 @@ export interface AuthGateway {
   /** Where the browser goes to sign in with GitLab. */
   gitlabUrl(): string;
   me(signal?: AbortSignal): Promise<User>;
+  /** Mails a fresh link to the signed-in person's address. */
+  sendVerificationLink(): Promise<void>;
+  /** With the token from a mailed link. Needs no session. */
+  confirmEmail(token: string): Promise<void>;
   logout(): Promise<void>;
   /** Revokes every session and API token of the account, including this one. */
   changePassword(input: { currentPassword: string; newPassword: string }): Promise<void>;

@@ -7,7 +7,7 @@ import { apiPrefix, type HttpClient } from '@/shared/api/httpClient';
 
 const systemInfoSchema: z.ZodType<SystemInfo> = z.object({
   application: z.object({ name: z.string(), version: z.string() }),
-  auth: z.object({ gitlabEnabled: z.boolean() }),
+  auth: z.object({ gitlabEnabled: z.boolean(), emailVerificationByMail: z.boolean() }),
 });
 
 const signUpOptionsSchema: z.ZodType<SignUpOptions> = z.object({
@@ -28,6 +28,12 @@ export function createHttpAuthGateway(http: HttpClient, baseUrl: string): AuthGa
         .data,
     gitlabUrl: () => `${baseUrl.replace(/\/$/, '')}${apiPrefix}/auth/gitlab`,
     me: async (signal) => (await http.read('/auth/me', userSchema, { signal })).data,
+    sendVerificationLink: async () => {
+      await http.send('/auth/email-verification', { method: 'POST' });
+    },
+    confirmEmail: async (token) => {
+      await http.send('/auth/email-verification/confirm', { method: 'POST', body: { token } });
+    },
     logout: async () => {
       await http.send('/auth/logout', { method: 'POST' });
     },

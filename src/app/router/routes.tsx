@@ -9,6 +9,7 @@ const LoginPage = lazy(() => import('@/pages/login/LoginPage'));
 const AuthCallbackPage = lazy(() => import('@/pages/login/AuthCallbackPage'));
 const UniversePage = lazy(() => import('@/pages/universe/UniversePage'));
 const WorkspacePage = lazy(() => import('@/pages/workspace/WorkspacePage'));
+const VerifyEmailPage = lazy(() => import('@/pages/login/VerifyEmailPage'));
 
 const page = (element: ReactNode) => (
   <Suspense fallback={<p className="empty pt-40">Loading…</p>}>{element}</Suspense>
@@ -17,6 +18,7 @@ const page = (element: ReactNode) => (
 const screens: RouteObject[] = [
   { path: routePaths.login, element: page(<LoginPage />) },
   { path: routePaths.authCallback, element: page(<AuthCallbackPage />) },
+  { path: routePaths.verifyEmail, element: page(<VerifyEmailPage />) },
   {
     element: <RequireAuth />,
     children: [

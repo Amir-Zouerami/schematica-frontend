@@ -13,6 +13,7 @@ export const userSchema: z.ZodType<User> = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   lastLoginAt: z.string().nullable(),
+  emailVerified: z.boolean(),
 });
 
 export const sessionSchema: z.ZodType<Session> = z.object({

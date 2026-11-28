@@ -39,6 +39,10 @@ export function UsersPanel() {
       await refresh();
     },
   });
+  const confirmEmail = useMutation({
+    mutationFn: (user: User) => admin.updateUser(user.id, { emailVerified: true }),
+    onSuccess: refresh,
+  });
   const teamsOf = (userId: string) =>
     (teams.data ?? [])
       .filter((team) => team.memberIds.includes(userId))
@@ -76,7 +80,7 @@ export function UsersPanel() {
           onCancel={() => setEditing(null)}
         />
       )}
-      <ErrorText errors={[users.error, setStatus.error]} />
+      <ErrorText errors={[users.error, setStatus.error, confirmEmail.error]} />
       <div className="table-scroll">
         <table className="data-table data-table-stack">
           <thead>
@@ -96,7 +100,10 @@ export function UsersPanel() {
                     <Avatar userId={user.id} name={user.displayName} />
                     <span>
                       <bdi className="block font-semibold">{user.displayName}</bdi>
-                      <span className="hint-text block">{user.email}</span>
+                      <span className="hint-text block">
+                        {user.email}
+                        {user.emailVerified ? null : <span className="tag ms-1">unconfirmed</span>}
+                      </span>
                     </span>
                   </span>
                 </td>
@@ -117,6 +124,16 @@ export function UsersPanel() {
                   <button type="button" className="link-button" onClick={() => setPicture(user)}>
                     Photo
                   </button>
+                  {user.emailVerified ? null : (
+                    <button
+                      type="button"
+                      className="link-button"
+                      disabled={confirmEmail.isPending}
+                      onClick={() => confirmEmail.mutate(user)}
+                    >
+                      Confirm email
+                    </button>
+                  )}
                   {user.id === selfId ? null : (
                     <button
                       type="button"

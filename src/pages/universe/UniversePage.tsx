@@ -9,6 +9,7 @@ import { documentQuery } from '@/entities/api-document/documentQuery';
 import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { PendingInvitations } from '@/features/access/PendingInvitations';
+import { UnconfirmedEmail } from '@/features/account/UnconfirmedEmail';
 import { InboxBell } from '@/features/notifications/InboxBell';
 import { ProjectModal } from '@/features/projects/ProjectModal';
 import { orbStyle } from '@/pages/universe/orbLayout';
@@ -58,6 +59,7 @@ function UniversePage() {
       </AccountBar>
       <main className="universe">
         <div className="mx-auto max-w-xl">
+          <UnconfirmedEmail />
           <PendingInvitations />
           <ErrorText errors={[projects.error]} />
         </div>

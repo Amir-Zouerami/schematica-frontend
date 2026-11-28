@@ -7,6 +7,7 @@ export const queryKeys = {
   externalSignIn: (token: string | undefined) => ['auth', 'external', token] as const,
   systemInfo: () => ['system-info'] as const,
   signUpOptions: () => ['sign-up-options'] as const,
+  emailConfirmation: (token: string) => ['email-confirmation', token] as const,
 
   people: () => ['people'] as const,
   teams: () => ['teams'] as const,

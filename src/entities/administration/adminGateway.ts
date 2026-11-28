@@ -54,7 +54,12 @@ export interface AdminGateway {
   }): Promise<User>;
   updateUser(
     userId: string,
-    change: { status?: User['status']; systemRole?: SystemRole; displayName?: string },
+    change: {
+      status?: User['status'];
+      systemRole?: SystemRole;
+      displayName?: string;
+      emailVerified?: true;
+    },
   ): Promise<void>;
   resetPassword(userId: string, password: string): Promise<void>;
   setPicture(userId: string, data: string): Promise<void>;
