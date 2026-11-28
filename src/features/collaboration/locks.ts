@@ -51,23 +51,33 @@ export function useEditLock(
       lockId = null;
     };
 
-    void collaboration.acquireLock(projectId, { method, path }, clientId).then(
-      (id) => {
-        lockId = id;
-        if (closed) release();
-      },
-      (error: unknown) => {
-        if (!closed && isApiError(error) && error.status === 409) {
-          setTaken(
-            'Someone else is editing this request. Saving will not overwrite their work without asking.',
-          );
-        }
-      },
-    );
-    const renewal = window.setInterval(() => {
-      if (lockId === null) return;
-      void collaboration.renewLock(projectId, lockId, clientId).catch(() => undefined);
-    }, renewEvery);
+    const acquire = () =>
+      collaboration.acquireLock(projectId, { method, path }, clientId).then(
+        (id) => {
+          lockId = id;
+          if (closed) release();
+          else setTaken(null);
+        },
+        (error: unknown) => {
+          if (!closed && isApiError(error) && error.status === 409) {
+            setTaken(
+              'Someone else is editing this request. Saving will not overwrite their work without asking.',
+            );
+          }
+        },
+      );
+    // A lock can be gone: expired while the computer slept, or released by this person's other tab.
+    const hold = () => {
+      if (lockId === null) return acquire();
+      return collaboration.renewLock(projectId, lockId, clientId).catch((error: unknown) => {
+        if (closed || !isApiError(error) || error.status !== 404) return undefined;
+        lockId = null;
+        return acquire();
+      });
+    };
+
+    void acquire();
+    const renewal = window.setInterval(() => void hold(), renewEvery);
     window.addEventListener('pagehide', release);
 
     return () => {

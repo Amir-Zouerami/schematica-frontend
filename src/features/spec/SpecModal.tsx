@@ -135,7 +135,7 @@ function SpecEditor(props: SpecModalProps & { loaded: ProjectDocument | null }) 
           <CodeEditor
             label="OpenAPI document"
             value={text}
-            readOnly={!canEdit}
+            readOnly={!canEdit || save.isPending || restore.isPending}
             onChange={setText}
           />
           {base.document === null ? (

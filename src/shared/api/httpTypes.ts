@@ -21,6 +21,8 @@ export interface ApiRequestOptions {
   headers?: Record<string, string>;
   query?: Record<string, string | number | boolean | undefined>;
   signal?: AbortSignal | undefined;
+  /** Lets the request finish after the page has been closed. */
+  keepalive?: boolean;
 }
 
 /** Writes to the active API document must say which revision they were based on. */

@@ -192,46 +192,49 @@ export function SchemasSection({ projectId, projectName, canEdit }: SchemasSecti
                 </button>
               )}
             </div>
-            {tab === 'metadata' ? (
-              <>
-                <label className="labelled">
-                  Name
-                  <input
-                    className="control"
-                    dir="auto"
-                    placeholder="e.g. User"
-                    disabled={!canEdit}
-                    value={form.name}
-                    onChange={(event) => setForm({ ...form, name: event.target.value })}
-                  />
-                </label>
-                <label className="labelled">
-                  Description
-                  <textarea
-                    className="control"
-                    rows={3}
-                    dir="auto"
-                    placeholder="What does this object represent?"
-                    disabled={!canEdit}
-                    value={form.description}
-                    onChange={(event) => setForm({ ...form, description: event.target.value })}
-                  />
-                </label>
-                {form.original !== null && form.name.trim() !== form.original ? (
-                  <p className="hint-text">References to {form.original} are updated with it.</p>
-                ) : null}
-              </>
-            ) : canEdit ? (
-              <SchemaCodeArea
-                label="JSON Schema"
-                rows={18}
-                value={form.text}
-                components={components.filter((component) => component.name !== form.original)}
-                onChange={(text) => setForm({ ...form, text })}
-              />
-            ) : (
-              <CodeBlock code={form.text} language="json" />
-            )}
+            {/* Locked while saving: what is saved is read back into these fields. */}
+            <fieldset className="contents" disabled={save.isPending}>
+              {tab === 'metadata' ? (
+                <>
+                  <label className="labelled">
+                    Name
+                    <input
+                      className="control"
+                      dir="auto"
+                      placeholder="e.g. User"
+                      disabled={!canEdit}
+                      value={form.name}
+                      onChange={(event) => setForm({ ...form, name: event.target.value })}
+                    />
+                  </label>
+                  <label className="labelled">
+                    Description
+                    <textarea
+                      className="control"
+                      rows={3}
+                      dir="auto"
+                      placeholder="What does this object represent?"
+                      disabled={!canEdit}
+                      value={form.description}
+                      onChange={(event) => setForm({ ...form, description: event.target.value })}
+                    />
+                  </label>
+                  {form.original !== null && form.name.trim() !== form.original ? (
+                    <p className="hint-text">References to {form.original} are updated with it.</p>
+                  ) : null}
+                </>
+              ) : canEdit ? (
+                <SchemaCodeArea
+                  label="JSON Schema"
+                  rows={18}
+                  value={form.text}
+                  components={components.filter((component) => component.name !== form.original)}
+                  onChange={(text) => setForm({ ...form, text })}
+                />
+              ) : (
+                <CodeBlock code={form.text} language="json" />
+              )}
+            </fieldset>
             {stale ? (
               <p className="error-text" role="alert">
                 The document changed since you opened this schema.{' '}

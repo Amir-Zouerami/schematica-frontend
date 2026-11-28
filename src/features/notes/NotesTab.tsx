@@ -41,17 +41,18 @@ export function NotesTab({ projectId, target, canModerate }: NotesTabProps) {
     toast(message);
   };
   const add = useMutation({
-    mutationFn: () => collaboration.addNote(projectId, target, text),
-    onSuccess: async () => {
-      setText('');
+    mutationFn: (body: string) => collaboration.addNote(projectId, target, body),
+    onSuccess: async (_, sent) => {
+      // Anything typed since sending is a new note, not part of the one just added.
+      setText((current) => (current === sent ? '' : current));
       await refresh('Note added')();
     },
   });
   const edit = useMutation({
     mutationFn: ({ id, text: body }: { id: string; text: string }) =>
       collaboration.editNote(projectId, id, body),
-    onSuccess: async () => {
-      setEditing(null);
+    onSuccess: async (_, sent) => {
+      setEditing((current) => (current?.text === sent.text ? null : current));
       await refresh('Note updated')();
     },
   });
@@ -149,7 +150,7 @@ export function NotesTab({ projectId, target, canModerate }: NotesTabProps) {
         type="button"
         className="button button-main self-start"
         disabled={text.trim() === '' || add.isPending}
-        onClick={() => add.mutate()}
+        onClick={() => add.mutate(text)}
       >
         Add note
       </button>

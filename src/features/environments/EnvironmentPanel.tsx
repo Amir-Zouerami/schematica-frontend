@@ -180,7 +180,11 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
               value={renaming.name}
               onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}
             />
-            <button type="submit" className="button button-small button-main">
+            <button
+              type="submit"
+              className="button button-small button-main"
+              disabled={write.isPending}
+            >
               Save name
             </button>
             <button type="button" className="button button-small" onClick={() => setRenaming(null)}>

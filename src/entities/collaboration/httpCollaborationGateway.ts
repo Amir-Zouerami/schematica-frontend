@@ -136,7 +136,11 @@ export function createHttpCollaborationGateway(http: HttpClient): CollaborationG
       });
     },
     releaseLock: async (projectId, lockId) => {
-      await http.send(`${locks(projectId)}/locks/${lockId}`, { method: 'DELETE' });
+      // Sent as the tab closes too, so others do not see a lock nobody holds.
+      await http.send(`${locks(projectId)}/locks/${lockId}`, {
+        method: 'DELETE',
+        keepalive: true,
+      });
     },
     async inbox(page, signal) {
       const { data } = await http.read(

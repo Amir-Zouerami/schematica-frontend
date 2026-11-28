@@ -112,6 +112,34 @@ describe('send', () => {
     expect(signedOut).toBe(0);
   });
 
+  it('ignores a rejection of a token that has since been replaced', async () => {
+    let token = 'old-token';
+    const switching = createFetchHttpClient({
+      baseUrl: '',
+      getToken: () => token,
+      onUnauthorized: () => {
+        signedOut += 1;
+      },
+    });
+    // The person signs in again while a request made with the old session is still on its way.
+    fetchMock.mockImplementation(() => {
+      token = 'new-token';
+      return Promise.resolve(jsonResponse({ message: 'Unauthorized' }, { status: 401 }));
+    });
+
+    await expect(switching.send('/auth/me')).rejects.toBeInstanceOf(ApiError);
+
+    expect(signedOut).toBe(0);
+  });
+
+  it('lets a request outlive the page when asked to', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await client.send('/locks/1', { method: 'DELETE', keepalive: true });
+
+    expect(lastRequest().init.keepalive).toBe(true);
+  });
+
   it('treats an empty 204 response as no content', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 

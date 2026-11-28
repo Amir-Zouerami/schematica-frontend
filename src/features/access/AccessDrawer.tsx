@@ -48,6 +48,9 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
     onError: () => client.invalidateQueries({ queryKey }),
   });
 
+  // Nothing can be changed while saving, or the answer would wipe it.
+  const locked = !canManage || save.isPending;
+
   const change = (changes: Partial<AccessList>) => {
     if (current === undefined) return;
     save.reset();
@@ -107,7 +110,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
             title="People"
             hint="Given access one by one."
             addLabel="Add a person…"
-            disabled={!canManage}
+            disabled={locked}
             options={userOptions(current.members.map((member) => member.userId))}
             rows={current.members.map((member) => ({
               id: member.userId,
@@ -116,7 +119,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
                 <RoleSelect
                   label={`Role of ${person(member.userId).label}`}
                   value={member.role}
-                  disabled={!canManage}
+                  disabled={locked}
                   onChange={(role) =>
                     change({
                       members: current.members.map((m) =>
@@ -138,7 +141,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
             title="Teams"
             hint="Everyone in a team gets its role."
             addLabel="Add a team…"
-            disabled={!canManage}
+            disabled={locked}
             options={(teams.data ?? [])
               .filter((team) => !current.teams.some((grant) => grant.teamId === team.id))
               .map((team) => ({ id: team.id, label: team.name }))}
@@ -150,7 +153,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
                 <RoleSelect
                   label={`Role of ${teamName(grant.teamId)}`}
                   value={grant.role}
-                  disabled={!canManage}
+                  disabled={locked}
                   onChange={(role) =>
                     change({
                       teams: current.teams.map((t) =>
@@ -168,7 +171,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
             title="Denied"
             hint="Cannot see this project at all, even through a team."
             addLabel="Deny a person…"
-            disabled={!canManage}
+            disabled={locked}
             options={userOptions(current.deniedUserIds)}
             rows={current.deniedUserIds.map((userId) => ({ id: userId, ...person(userId) }))}
             onAdd={(userId) => change({ deniedUserIds: [...current.deniedUserIds, userId] })}

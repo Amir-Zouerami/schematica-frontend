@@ -68,10 +68,14 @@ export function createFetchHttpClient(settings: FetchClientSettings): HttpClient
     const init: RequestInit = { method: options.method ?? 'GET', headers };
     if (options.body !== undefined) init.body = JSON.stringify(options.body);
     if (options.signal !== undefined) init.signal = options.signal;
+    if (options.keepalive === true) init.keepalive = true;
 
     const response = await fetch(buildUrl(path, options.query), init);
     if (!response.ok) {
-      if (response.status === 401 && token !== null) settings.onUnauthorized();
+      // A late answer to an earlier session's request must not end the current one.
+      if (response.status === 401 && token !== null && token === settings.getToken()) {
+        settings.onUnauthorized();
+      }
       throw toApiError(response, await readBody(response), readHeaders(response));
     }
     return response;
