@@ -487,6 +487,12 @@
     overflow-wrap: anywhere;
     font-size: 0.82em;
   }
+  /* Column names are words: made smaller rather than broken in the middle. */
+  .data-table-tight th {
+    overflow-wrap: normal;
+    font-size: 0.7em;
+    text-transform: none;
+  }
   .data-table-tight tr > :first-child {
     width: 28%;
   }

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { queryKeys } from '@/shared/api/queryKeys';
+import { counted } from '@/shared/lib/counted';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { toast } from '@/shared/ui/porcelain/toast';
@@ -34,11 +35,11 @@ export function MaintenancePanel() {
           <b>
             {report.valid
               ? 'The database is healthy.'
-              : `${report.issues.length} integrity issues found.`}
+              : `${counted(report.issues.length, 'integrity issue')} found.`}
           </b>
           <span className="hint-text">
-            {report.provider} · schema {report.schemaVersion} · {report.recordCount} records ·
-            checked {formatDateTime(report.checkedAt)}
+            {report.provider} · schema {report.schemaVersion} ·{' '}
+            {counted(report.recordCount, 'record')} · checked {formatDateTime(report.checkedAt)}
           </span>
           {report.issues.map((issue) => (
             <span key={`${issue.code}:${issue.message}`} className="error-text">

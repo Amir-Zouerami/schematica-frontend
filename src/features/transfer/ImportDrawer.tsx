@@ -11,6 +11,7 @@ import { FindingsReport } from '@/features/transfer/FindingsReport';
 import { guessFormat, importFormatLabels } from '@/features/transfer/formats';
 import { isStaleWrite } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
+import { counted } from '@/shared/lib/counted';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { CodeField } from '@/shared/ui/code-field/CodeField';
 import { Drawer } from '@/shared/ui/porcelain/Drawer';
@@ -153,7 +154,7 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
           <section className="inline-form">
             <p>
               <bdi className="font-semibold">{result.summary.title}</bdi> v{result.summary.version}{' '}
-              · {result.summary.operationCount} requests
+              · {counted(result.summary.operationCount, 'request')}
             </p>
             {result.diff.summary.hasCurrentDocument ? (
               <>
@@ -207,7 +208,7 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
                 <bdi className="font-semibold">{job.summary.title}</bdi> v{job.summary.version}
                 <span className="hint-text block">
                   {importFormatLabels[job.sourceFormat]} · {formatDateTime(job.createdAt)} ·{' '}
-                  {job.warningCount} findings
+                  {counted(job.warningCount, 'finding')}
                 </span>
               </span>
               <span className="tag">{job.status}</span>

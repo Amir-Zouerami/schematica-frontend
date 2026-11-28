@@ -4,6 +4,7 @@ import { revisionsQuery } from '@/entities/document/queries';
 import { useGateways } from '@/entities/gateways/gateways';
 import { FindingsReport } from '@/features/transfer/FindingsReport';
 import { queryKeys } from '@/shared/api/queryKeys';
+import { counted } from '@/shared/lib/counted';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 
@@ -52,7 +53,7 @@ export function SpecSidebar(props: SpecSidebarProps) {
           <span className="min-w-full">
             <b>Revision {entry.revision}</b>
             <span className="hint-text block">
-              {entry.operationCount} requests · {formatDateTime(entry.createdAt)}
+              {counted(entry.operationCount, 'request')} · {formatDateTime(entry.createdAt)}
             </span>
           </span>
           {entry.revision === revision ? (
