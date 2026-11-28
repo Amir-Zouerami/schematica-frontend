@@ -78,7 +78,7 @@ export function UsersPanel() {
       )}
       <ErrorText errors={[users.error, setStatus.error]} />
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table data-table-stack">
           <thead>
             <tr>
               <th>User</th>
@@ -100,12 +100,16 @@ export function UsersPanel() {
                     </span>
                   </span>
                 </td>
-                <td>
+                <td data-label="Role">
                   <span className="tag">{user.systemRole}</span>
                   {user.status === 'active' ? null : <span className="tag ms-1">deactivated</span>}
                 </td>
-                <td dir="auto">{teamsOf(user.id)}</td>
-                <td>{user.lastLoginAt === null ? 'Never' : formatDateTime(user.lastLoginAt)}</td>
+                <td dir="auto" data-label={teamsOf(user.id) === '' ? undefined : 'Teams'}>
+                  {teamsOf(user.id)}
+                </td>
+                <td data-label="Last sign-in">
+                  {user.lastLoginAt === null ? 'Never' : formatDateTime(user.lastLoginAt)}
+                </td>
                 <td className="cell-actions">
                   <button type="button" className="link-button" onClick={() => setEditing(user)}>
                     Edit

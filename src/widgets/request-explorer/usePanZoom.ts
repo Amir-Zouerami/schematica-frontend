@@ -21,7 +21,7 @@ function reveal(view: View, stage: HTMLElement, point: { x: number; y: number } 
   return dx === 0 && dy === 0 ? view : { ...view, x: view.x + dx, y: view.y + dy };
 }
 
-/** Figma-like canvas: drag to move, scroll to pan, Ctrl or pinch to zoom around the pointer. */
+/** Figma-like canvas: drag to move, scroll to pan, Ctrl+scroll or two fingers to zoom. */
 export function usePanZoom(
   content: { width: number; height: number },
   /** The point, in content coordinates, to keep on screen when the stage changes size. */
@@ -30,6 +30,8 @@ export function usePanZoom(
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
   const drag = useRef<{ x: number; y: number; from: View; moved: boolean } | null>(null);
+  /** Pointers held down; two of them are a pinch. */
+  const held = useRef(new Map<number, { x: number; y: number }>());
   const { width, height } = content;
   const focusRef = useRef(focus);
   useEffect(() => {
@@ -38,15 +40,17 @@ export function usePanZoom(
 
   const fit = useCallback(() => {
     if (stage === null) return;
+    // Room for the controls above the map, which on a short screen cannot all be given.
+    const top = Math.min(170, stage.clientHeight * 0.25);
     const zoom = clampZoom(
-      Math.min(1, (stage.clientWidth - 40) / width, (stage.clientHeight - 200) / height),
+      Math.min(1, (stage.clientWidth - 40) / width, (stage.clientHeight - top - 30) / height),
     );
     // Small text is worse than scrolling, so tall maps start at the top instead of shrinking.
     const readable = Math.max(zoom, 0.6);
     setView({
       zoom: readable,
       x: Math.max(16, (stage.clientWidth - width * readable) / 2),
-      y: Math.max(170, (stage.clientHeight - height * readable) / 2),
+      y: Math.max(top, (stage.clientHeight - height * readable) / 2),
     });
   }, [stage, width, height]);
 
@@ -103,14 +107,56 @@ export function usePanZoom(
     return () => stage.removeEventListener('wheel', onWheel);
   }, [stage, zoomAt]);
 
+  const lift = (event: PointerEvent) => {
+    held.current.delete(event.pointerId);
+    if (drag.current?.moved !== true) drag.current = null;
+  };
+
+  /** Zooms by how far two fingers moved apart, and follows the point between them. */
+  const pinch = (event: PointerEvent) => {
+    const [first, second] = [...held.current.values()];
+    held.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const [nextFirst, nextSecond] = [...held.current.values()];
+    if (!first || !second || !nextFirst || !nextSecond) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const spread = (a: typeof first, b: typeof first) => Math.hypot(a.x - b.x, a.y - b.y);
+    const middle = (a: typeof first, b: typeof first) => ({
+      x: (a.x + b.x) / 2 - box.left,
+      y: (a.y + b.y) / 2 - box.top,
+    });
+    const from = middle(first, second);
+    const to = middle(nextFirst, nextSecond);
+    setView((current) => ({
+      ...current,
+      x: current.x + to.x - from.x,
+      y: current.y + to.y - from.y,
+    }));
+    if (spread(first, second) > 0) {
+      zoomAt(spread(nextFirst, nextSecond) / spread(first, second), to.x, to.y);
+    }
+  };
+
   const handlers = {
     onPointerDown: (event: PointerEvent) => {
       if (event.button !== 0) return;
-      drag.current = { x: event.clientX, y: event.clientY, from: view, moved: false };
+      // The first finger of a gesture: forget any whose release was never reported.
+      if (event.isPrimary) held.current.clear();
+      held.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (held.current.size === 1) {
+        drag.current = { x: event.clientX, y: event.clientY, from: view, moved: false };
+        return;
+      }
+      // A second finger turns the drag into a pinch, which must not open anything.
+      drag.current = { x: event.clientX, y: event.clientY, from: view, moved: true };
+      for (const id of held.current.keys()) event.currentTarget.setPointerCapture(id);
     },
     onPointerMove: (event: PointerEvent) => {
+      if (held.current.size > 1) {
+        if (held.current.has(event.pointerId)) pinch(event);
+        return;
+      }
       const state = drag.current;
-      if (state === null) return;
+      if (state === null || !held.current.has(event.pointerId)) return;
       const dx = event.clientX - state.x;
       const dy = event.clientY - state.y;
       if (!state.moved && Math.hypot(dx, dy) < dragThreshold) return;
@@ -118,9 +164,8 @@ export function usePanZoom(
       state.moved = true;
       setView({ ...state.from, x: state.from.x + dx, y: state.from.y + dy });
     },
-    onPointerUp: () => {
-      if (drag.current?.moved !== true) drag.current = null;
-    },
+    onPointerUp: lift,
+    onPointerCancel: lift,
     /** A drag that ends on a node must not also open it. */
     onClickCapture: (event: { stopPropagation: () => void }) => {
       if (drag.current?.moved === true) event.stopPropagation();

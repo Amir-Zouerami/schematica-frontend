@@ -82,7 +82,10 @@ export function InboxBell() {
           {unread !== undefined && unread > 0 ? <em className="badge-count">{unread}</em> : null}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-[70vh] w-90 overflow-auto">
+      <DropdownMenuContent
+        align="end"
+        className="max-h-[70vh] w-[min(22.5rem,calc(100vw-1rem))] overflow-auto"
+      >
         <div className="flex items-center gap-3 px-2 py-1.5">
           <b>Notifications</b>
           {unread !== undefined && unread > 0 ? (

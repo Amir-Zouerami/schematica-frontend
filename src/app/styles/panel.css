@@ -88,6 +88,29 @@
     color: var(--link);
     font-style: normal;
   }
+  /* Too narrow for one line: the whole address goes underneath, never cut off. */
+  @container (max-width: 560px) {
+    .address {
+      flex-wrap: wrap;
+      height: auto;
+    }
+    .address-method {
+      min-height: 44px;
+    }
+    .address-actions {
+      order: 2;
+      margin-inline-start: auto;
+      border-left: 0;
+    }
+    .address .address-url {
+      order: 3;
+      flex-basis: 100%;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
   .address-actions {
     display: flex;
     flex: none;
@@ -425,41 +448,6 @@
   .field-table code {
     font-weight: 600;
   }
-
-  @media (max-width: 900px) {
-    .sheet {
-      top: 56px;
-      width: 100% !important;
-    }
-    .sheet-top,
-    .divider,
-    .server,
-    .finder,
-    .zoom {
-      display: none;
-    }
-    .panel-tabs {
-      top: 0;
-      padding: 0 16px;
-    }
-    .panel-head {
-      padding: 14px 16px 4px;
-    }
-    .panel-body {
-      padding: 20px 16px 110px;
-    }
-    .views {
-      right: 60px;
-      left: auto;
-      transform: none;
-    }
-    .brand span:last-child {
-      display: none;
-    }
-    .listing {
-      top: 60px;
-    }
-  }
 }
 
 @layer components {
@@ -596,14 +584,5 @@
     max-width: 760px;
     margin: 0 auto;
     padding: 24px;
-  }
-  @media (max-width: 900px) {
-    .sections {
-      top: auto;
-      bottom: 66px;
-    }
-    .section-page {
-      padding: 70px 12px 170px;
-    }
   }
 }

@@ -66,7 +66,7 @@ export function AuditPanel() {
       </div>
       <ErrorText errors={[events.error]} />
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table data-table-stack">
           <thead>
             <tr>
               <th>When</th>

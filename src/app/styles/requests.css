@@ -169,6 +169,7 @@
     left: 0;
     overflow: auto;
     padding: 4px 16px 110px;
+    container-type: inline-size;
   }
   .groups {
     max-width: 920px;
@@ -245,6 +246,26 @@
     background: color-mix(in srgb, var(--code) 12%, transparent);
     color: var(--code);
     font: 600 10.5px var(--font-mono);
+  }
+
+  /* In a narrow list the codes go on their own line, so the name and path keep theirs. */
+  @container (max-width: 560px) {
+    .row {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+    .row .node-text {
+      flex-basis: calc(100% - 90px);
+    }
+    .row .node-path {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .row-codes {
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      padding-inline-start: 80px;
+    }
   }
 
   .status-mark {

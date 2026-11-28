@@ -1,0 +1,273 @@
+/*
+ * Smaller screens. Everything that depends on the size of the window lives here; components that
+ * depend only on their own width use container queries beside their styles.
+ */
+
+@layer components {
+  /* The dock would reach the zoom controls in the corner, so they sit above it. */
+  @media (max-width: 1400px) {
+    .zoom {
+      bottom: 66px;
+    }
+  }
+  @media (min-width: 901px) and (max-width: 1200px) {
+    .brand {
+      max-width: calc(50vw - 110px);
+    }
+  }
+
+  /* Just wide enough for the desktop layout: the dock's labels need less room around them. */
+  @media (min-width: 861px) and (max-width: 980px) {
+    .dock :is(a, button) {
+      padding: 0 9px;
+    }
+  }
+
+  /* Phones and tablets: the open request takes the screen, and the chrome stacks in rows. */
+  @media (max-width: 900px) {
+    .brand span:not(.brand-mark) {
+      display: none;
+    }
+    .brand {
+      padding-inline-end: 5px;
+    }
+    .views {
+      top: 66px;
+      left: 12px;
+      transform: none;
+    }
+    .views .segmented button {
+      height: 32px;
+      padding: 0 16px;
+    }
+    .finder {
+      top: 66px;
+      right: 12px;
+      left: 170px;
+      width: auto;
+    }
+    .server {
+      top: 112px;
+      right: 12px;
+      left: 12px;
+    }
+    .server .select-plain {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+    }
+    .listing {
+      top: 158px;
+      padding: 4px 12px 150px;
+    }
+    .sheet {
+      top: 62px;
+      width: 100% !important;
+    }
+    .sheet-top,
+    .divider {
+      display: none;
+    }
+    /* Nothing that belongs to the map or list floats over an open request. */
+    :root:has(.sheet) :is(.views, .finder, .server, .sections, .zoom) {
+      display: none;
+    }
+    .panel-head {
+      padding: 14px 16px 4px;
+    }
+    .panel-tabs {
+      top: 0;
+      padding: 0 8px;
+    }
+    .panel-body {
+      padding: 20px 16px 110px;
+    }
+    .code-list {
+      top: 0;
+    }
+
+    .sections {
+      top: auto;
+      bottom: 66px;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .zoom {
+      right: 12px;
+      bottom: 118px;
+      left: auto;
+    }
+    .dock {
+      right: 8px;
+      left: 8px;
+      justify-content: safe center;
+      max-width: none;
+      transform: none;
+    }
+    .dock :is(a, button) {
+      flex: none;
+      padding: 0 9px;
+    }
+    /* Starts under the brand and account, so nothing scrolls behind them. */
+    .section-page {
+      top: 62px;
+      padding: 8px 12px 170px;
+    }
+
+    .check {
+      white-space: normal;
+    }
+    .data-table code {
+      display: inline-block;
+      min-width: 14ch;
+    }
+  }
+
+  /* Every tool stays on screen: equal columns, icon above a label that may take two lines. */
+  @media (max-width: 860px) {
+    /* Clear of the dock, which is taller here. */
+    .sections {
+      bottom: 76px;
+    }
+    .dock {
+      gap: 1px;
+      padding: 4px;
+    }
+    .dock :is(a, button) {
+      flex: 1 1 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      height: 48px;
+      min-width: 0;
+      padding: 0 1px;
+      font-size: 10px;
+      line-height: 1.1;
+      text-align: center;
+      white-space: normal;
+    }
+    .dock > span {
+      align-self: center;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sections {
+      right: 8px;
+      left: 8px;
+      max-width: none;
+    }
+    .sections button {
+      flex: 1 0 auto;
+      padding: 0 6px;
+      font-size: 0.8em;
+    }
+    .zoom {
+      display: none;
+    }
+    .dock {
+      bottom: 8px;
+    }
+    .drawer {
+      right: 8px;
+      width: calc(100vw - 16px);
+    }
+    .modal,
+    .modal-wide,
+    .modal-huge {
+      width: calc(100vw - 16px);
+      max-height: calc(100dvh - 16px);
+    }
+    .modal-huge {
+      height: calc(100dvh - 16px);
+    }
+    .modal-head,
+    .modal-foot {
+      padding: 12px 14px;
+    }
+    .modal-tabs {
+      padding: 0 6px;
+    }
+    .link-grid {
+      grid-template-columns: minmax(0, 1fr) 34px;
+    }
+    .link-grid input {
+      grid-column: 1;
+    }
+    .link-grid button {
+      grid-column: 2;
+      grid-row: span 2;
+      align-self: center;
+    }
+    .member {
+      flex-wrap: wrap;
+    }
+    /* A table of records becomes one block per record; `data-label` stands in for the headings. */
+    .data-table-stack thead {
+      display: none;
+    }
+    .data-table-stack :is(tbody, tr, td) {
+      display: block;
+    }
+    .data-table-stack tr {
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+    .data-table-stack td,
+    .data-table-stack .cell-actions {
+      padding: 3px 0;
+      border: 0;
+      text-align: start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .data-table-stack td:empty {
+      display: none;
+    }
+    .data-table-stack td[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--dim);
+      font-size: 0.86em;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .sections button {
+      padding: 0 3px;
+      font-size: 0.73em;
+    }
+  }
+
+  /* A phone on its side has little height, so the map's controls share the top row. */
+  @media (min-width: 700px) and (max-width: 900px) and (max-height: 500px) {
+    .views {
+      top: 14px;
+      left: 62px;
+    }
+    .finder {
+      top: 14px;
+      right: auto;
+      left: 224px;
+      width: 190px;
+    }
+    .server {
+      top: 14px;
+      right: 150px;
+      left: 422px;
+    }
+    .listing {
+      top: 62px;
+    }
+  }
+
+  /* iOS zooms the whole page into any field with smaller text than this. */
+  @media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio']),
+    select,
+    textarea,
+    .labelled > .control {
+      font-size: 16px;
+    }
+  }
+}

@@ -275,7 +275,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
         onChange={(event) => setSearch(event.target.value)}
       />
       <div className="table-scroll">
-        <table className="data-table">
+        <table className="data-table data-table-stack">
           <thead>
             <tr>
               <th>Key</th>

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Download, FileCode, LayoutGrid, Plus, Settings, Upload, Users } from 'lucide-react';
+import { Download, FileCode, LayoutGrid, Orbit, Plus, Settings, Upload, Users } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
@@ -127,7 +127,10 @@ function Workspace({ projectId }: { projectId: string }) {
       ) : null}
 
       <nav className="floating dock" aria-label="Project">
-        <Link to="/">Universe</Link>
+        <Link to="/">
+          <Orbit className="size-4" />
+          Universe
+        </Link>
         <button
           type="button"
           aria-current={section === 'requests' ? 'page' : undefined}
