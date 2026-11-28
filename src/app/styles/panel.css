@@ -88,7 +88,18 @@
     color: var(--link);
     font-style: normal;
   }
-  /* Too narrow for one line: the whole address goes underneath, never cut off. */
+  .address-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 0 9px;
+    border-left: 1px solid var(--line);
+  }
+  /*
+   * Too narrow for one line: the whole address goes underneath, never cut off. This comes after
+   * the rules it overrides.
+   */
   @container (max-width: 560px) {
     .address {
       flex-wrap: wrap;
@@ -110,14 +121,6 @@
       white-space: normal;
       overflow-wrap: anywhere;
     }
-  }
-  .address-actions {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-    padding: 0 9px;
-    border-left: 1px solid var(--line);
   }
   .title-row {
     display: flex;
