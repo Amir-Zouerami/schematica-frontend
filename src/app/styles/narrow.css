@@ -25,7 +25,7 @@
 
   /* Phones and tablets: the open request takes the screen, and the chrome stacks in rows. */
   @media (max-width: 900px) {
-    .brand span:not(.brand-mark) {
+    .brand span {
       display: none;
     }
     .brand {
