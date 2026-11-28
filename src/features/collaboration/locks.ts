@@ -5,6 +5,7 @@ import { useGateways } from '@/entities/gateways/gateways';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { isApiError } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
+import { randomId } from '@/shared/lib/randomId';
 
 const keyOf = (method: string, path: string) => `${method.toLowerCase()} ${path}`;
 const renewEvery = 45_000;
@@ -43,7 +44,7 @@ export function useEditLock(
     if (method === undefined || path === undefined) return undefined;
     let lockId: string | null = null;
     let closed = false;
-    const clientId = crypto.randomUUID();
+    const clientId = randomId();
     const release = () => {
       if (lockId === null) return;
       void collaboration.releaseLock(projectId, lockId).catch(() => undefined);

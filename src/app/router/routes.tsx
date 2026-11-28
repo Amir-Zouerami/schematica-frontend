@@ -1,8 +1,9 @@
 import { lazy, type ReactNode, Suspense } from 'react';
-import { createBrowserRouter, Link, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Link, Navigate, type RouteObject } from 'react-router-dom';
 
 import { RequireAuth } from '@/app/guards/RequireAuth';
 import { routePaths } from '@/app/router/routeConfig';
+import { RouteError } from '@/app/router/RouteError';
 
 const LoginPage = lazy(() => import('@/pages/login/LoginPage'));
 const AuthCallbackPage = lazy(() => import('@/pages/login/AuthCallbackPage'));
@@ -13,7 +14,7 @@ const page = (element: ReactNode) => (
   <Suspense fallback={<p className="empty pt-40">Loading…</p>}>{element}</Suspense>
 );
 
-export const appRouter = createBrowserRouter([
+const screens: RouteObject[] = [
   { path: routePaths.login, element: page(<LoginPage />) },
   { path: routePaths.authCallback, element: page(<AuthCallbackPage />) },
   {
@@ -36,4 +37,6 @@ export const appRouter = createBrowserRouter([
       </div>
     ),
   },
-]);
+];
+
+export const appRouter = createBrowserRouter([{ errorElement: <RouteError />, children: screens }]);

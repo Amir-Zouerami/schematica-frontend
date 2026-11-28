@@ -74,11 +74,22 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
       variable.value ?? (await environments.reveal(projectId, environment.id, variable.key)),
   });
 
+  /** Null when it could not be read; `read.error` says why. */
+  const valueOf = (variable: Variable) => read.mutateAsync(variable).catch(() => null);
+
   const toggle = async (variable: Variable) => {
     const next = new Map(shown);
-    if (next.has(variable.key)) next.delete(variable.key);
-    else next.set(variable.key, await read.mutateAsync(variable));
+    if (!next.delete(variable.key)) {
+      const value = await valueOf(variable);
+      if (value === null) return;
+      next.set(variable.key, value);
+    }
     setShown(next);
+  };
+
+  const copy = async (variable: Variable) => {
+    const value = await valueOf(variable);
+    if (value !== null) await copyText(value);
   };
 
   const saveVariable = async (draft: VariableDraft) => {
@@ -99,7 +110,9 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
     if (!keeps) next.value = draft.value;
     // The server matches stored values by key, so a renamed or unmasked secret must send its own.
     else if (draft.key !== original.key || !draft.secret) {
-      next.value = await read.mutateAsync(original);
+      const value = await valueOf(original);
+      if (value === null) return;
+      next.value = value;
     }
     const variables =
       original === null
@@ -290,11 +303,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
                       {shown.has(variable.key) ? 'Hide' : 'Show'}
                     </button>
                   ) : null}
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => void read.mutateAsync(variable).then((value) => copyText(value))}
-                  >
+                  <button type="button" className="link-button" onClick={() => void copy(variable)}>
                     Copy
                   </button>
                   <button
