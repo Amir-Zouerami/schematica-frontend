@@ -4,6 +4,7 @@ import type { Activity } from '@/entities/collaboration/collaborationGateway';
 
 import { formatDate } from '@/shared/lib/formatDate';
 import { initials } from '@/shared/lib/initials';
+import { ByPerson } from '@/shared/ui/porcelain/ByPerson';
 
 export function ChangelogList(props: {
   events: readonly Activity[];
@@ -17,8 +18,8 @@ export function ChangelogList(props: {
         <li key={event.id} className="entry">
           <span className="avatar">{initials(event.actor.displayName ?? '?')}</span>
           <div className="min-w-0 flex-1">
-            <p className="text-[var(--strong)]" dir="auto">
-              {event.summary}
+            <p className="text-[var(--strong)]">
+              <ByPerson sentence={event.summary} person={event.actor.displayName ?? ''} />
             </p>
             <small className="text-[var(--dim)]">
               <bdi>{event.actor.displayName ?? 'Someone'}</bdi> · {formatDate(event.occurredAt)}

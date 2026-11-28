@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
+import { ByPerson } from '@/shared/ui/porcelain/ByPerson';
 
 const soundKey = 'schematica-notification-sound';
 const queryKey = queryKeys.notifications();
@@ -113,11 +114,14 @@ export function InboxBell() {
           >
             <Avatar userId={notification.actor.userId} name={notification.actor.displayName} />
             <span className="min-w-0">
-              <span className="block font-semibold" dir="auto">
-                {notification.title}
+              <span className="block font-semibold">
+                <ByPerson sentence={notification.title} person={notification.actor.displayName} />
               </span>
-              <span className="line-clamp-2 block" dir="auto">
-                {plainText(notification.body)}
+              <span className="line-clamp-2 block">
+                <ByPerson
+                  sentence={plainText(notification.body)}
+                  person={notification.actor.displayName}
+                />
               </span>
               <small className="text-[var(--dim)]">{formatDate(notification.createdAt)}</small>
             </span>
