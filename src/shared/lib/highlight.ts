@@ -1,6 +1,8 @@
 import { createHighlighterCore, type HighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
+import { codeThemes, loadCodeThemes } from '@/shared/lib/codeThemes';
+
 export type CodeLanguage = 'json' | 'shellscript' | 'javascript' | 'typescript';
 
 let highlighter: Promise<HighlighterCore> | null = null;
@@ -8,7 +10,7 @@ let highlighter: Promise<HighlighterCore> | null = null;
 /** Grammars are loaded on first use, so they stay out of the first screen's download. */
 export function loadHighlighter(): Promise<HighlighterCore> {
   highlighter ??= createHighlighterCore({
-    themes: [import('shiki/themes/github-light.mjs'), import('shiki/themes/github-dark.mjs')],
+    themes: loadCodeThemes(),
     langs: [
       import('shiki/langs/json.mjs'),
       import('shiki/langs/shellscript.mjs'),
@@ -25,7 +27,7 @@ export async function highlight(code: string, language: CodeLanguage): Promise<s
   const shiki = await loadHighlighter();
   return shiki.codeToHtml(code, {
     lang: language,
-    themes: { light: 'github-light', dark: 'github-dark' },
+    themes: codeThemes,
     defaultColor: false,
   });
 }

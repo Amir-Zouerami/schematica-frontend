@@ -5,6 +5,7 @@ import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
 import { jsonDefaults } from 'monaco-editor/languages/features/json/register';
 
+import { codeThemes } from '@/shared/lib/codeThemes';
 import { loadHighlighter } from '@/shared/lib/highlight';
 
 // The workers are bundled with the app, so nothing is fetched from another host.
@@ -29,4 +30,4 @@ export const editorOptions: monaco.editor.IStandaloneEditorConstructionOptions =
   fixedOverflowWidgets: true,
 };
 
-export const editorTheme = (dark: boolean) => (dark ? 'github-dark' : 'github-light');
+export const editorTheme = (dark: boolean) => (dark ? codeThemes.dark : codeThemes.light);

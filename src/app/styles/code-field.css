@@ -59,17 +59,23 @@
   .code-field .cm-matchingBracket {
     background: var(--link-soft);
   }
-  .code-field :is(.tok-property, .tok-literal) {
-    color: #005cc5;
+  .code-field .tok-property {
+    color: #116329;
+  }
+  .code-field .tok-literal {
+    color: #0550ae;
   }
   .code-field .tok-string {
-    color: #032f62;
+    color: #0a3069;
   }
-  .dark .code-field :is(.tok-property, .tok-literal) {
-    color: #79b8ff;
+  .dark .code-field .tok-property {
+    color: #7ee787;
+  }
+  .dark .code-field .tok-literal {
+    color: #79c0ff;
   }
   .dark .code-field .tok-string {
-    color: #9ecbff;
+    color: #a5d6ff;
   }
 }
 
