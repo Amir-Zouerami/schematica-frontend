@@ -14,7 +14,7 @@ export function ThemeProvider({ children, defaultTheme, storageKey }: ThemeProvi
       attribute="class"
       defaultTheme={defaultTheme}
       disableTransitionOnChange
-      enableSystem
+      enableSystem={false}
       storageKey={storageKey}
     >
       {children}

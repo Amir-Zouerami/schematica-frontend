@@ -11,7 +11,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <GatewaysContext.Provider value={gateways}>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider defaultTheme="system" storageKey="schematica-theme">
+        <ThemeProvider defaultTheme="light" storageKey="schematica-theme">
           {children}
         </ThemeProvider>
       </QueryClientProvider>
