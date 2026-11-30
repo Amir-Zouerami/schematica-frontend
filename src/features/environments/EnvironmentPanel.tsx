@@ -18,7 +18,7 @@ import { queryKeys } from '@/shared/api/queryKeys';
 import { CodeField } from '@/shared/ui/code-field/CodeField';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { ConfirmModal } from '@/shared/ui/porcelain/Modal';
-import { copyText, toast } from '@/shared/ui/porcelain/toast';
+import { copyWhenRead, toast } from '@/shared/ui/porcelain/toast';
 
 interface EnvironmentPanelProps {
   projectId: string;
@@ -89,10 +89,7 @@ export function EnvironmentPanel({ projectId, environment, onDeleted }: Environm
     setShown(next);
   };
 
-  const copy = async (variable: Variable) => {
-    const value = await valueOf(variable);
-    if (value !== null) await copyText(value);
-  };
+  const copy = (variable: Variable) => copyWhenRead(valueOf(variable));
 
   const saveVariable = async (draft: VariableDraft) => {
     if (editing === null) return;
