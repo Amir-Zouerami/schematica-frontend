@@ -33,6 +33,8 @@ export function usePanZoom(
   content: { width: number; height: number },
   /** The point, in content coordinates, to keep on screen when the stage changes size. */
   focus: { x: number; y: number } | null,
+  /** Fitting stops shrinking here, and the rest is reached by dragging. */
+  smallestFit = 0.6,
 ) {
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
@@ -53,14 +55,14 @@ export function usePanZoom(
     const zoom = clampZoom(
       Math.min(1, (stage.clientWidth - 40) / width, (stage.clientHeight - top - 30) / height),
     );
-    // Small text is worse than scrolling, so tall maps start at the top instead of shrinking.
-    const readable = Math.max(zoom, 0.6);
+    // Small text is worse than dragging, so tall content starts at the top instead of shrinking.
+    const readable = Math.max(zoom, smallestFit);
     setView({
       zoom: readable,
       x: Math.max(16, (stage.clientWidth - width * readable) / 2),
       y: Math.max(top, (stage.clientHeight - height * readable) / 2),
     });
-  }, [stage, width, height]);
+  }, [stage, width, height, smallestFit]);
 
   const zoomAt = useCallback((factor: number, atX: number, atY: number) => {
     setView((current) => {
@@ -144,9 +146,19 @@ export function usePanZoom(
     }
   };
 
+  /** Pans just enough to show a point, for something reached with the keyboard. */
+  const show = useCallback(
+    (point: { x: number; y: number }) => {
+      if (stage !== null) setView((current) => reveal(current, stage, point));
+    },
+    [stage],
+  );
+
   const handlers = {
     onPointerDown: (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      // Menus opened from the canvas are drawn elsewhere on the page, though their events still
+      // pass through here; dragging in one must not move the canvas.
+      if (event.button !== 0 || !event.currentTarget.contains(event.target as Node)) return;
       // The first finger of a gesture: forget any whose release was never reported.
       if (event.isPrimary) held.current.clear();
       held.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -159,6 +171,11 @@ export function usePanZoom(
       for (const id of held.current.keys()) event.currentTarget.setPointerCapture(id);
     },
     onPointerMove: (event: PointerEvent) => {
+      // Whatever opened over the canvas may have swallowed the release; a menu does.
+      if (event.buttons === 0) {
+        lift(event);
+        return;
+      }
       if (held.current.size > 1) {
         if (held.current.has(event.pointerId)) pinch(event);
         return;
@@ -174,12 +191,15 @@ export function usePanZoom(
     },
     onPointerUp: lift,
     onPointerCancel: lift,
-    /** A drag that ends on a node must not also open it. */
-    onClickCapture: (event: { stopPropagation: () => void }) => {
-      if (drag.current?.moved === true) event.stopPropagation();
+    /** A drag that ends on a node must not also open it, whether it is a button or a link. */
+    onClickCapture: (event: { preventDefault: () => void; stopPropagation: () => void }) => {
+      if (drag.current?.moved === true) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       drag.current = null;
     },
   };
 
-  return { ref: setStage, view, handlers, fit, zoomBy };
+  return { ref: setStage, view, handlers, fit, zoomBy, show };
 }

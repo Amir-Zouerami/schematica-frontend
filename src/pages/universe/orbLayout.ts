@@ -8,15 +8,58 @@ const palette = [
 ] as const;
 
 const sizes = [300, 250, 320, 220, 270, 240];
-const offsets = [-30, 60, -10, 40, -50, 20];
+const drifts = [-30, 60, -10, 40, -50, 20];
+
+/** Room for the largest circle, its ring and its drift, so neighbours never touch. */
+const cell = { width: 370, height: 450 };
+
+export interface Orb {
+  /** The centre, in canvas coordinates. */
+  x: number;
+  y: number;
+  size: number;
+  colours: readonly [string, string];
+}
+
+export function universeColumns(count: number, screenWidth: number): number {
+  if (screenWidth < 700) return 1;
+  return Math.max(1, Math.min(count, Math.max(3, Math.ceil(Math.sqrt(count * 1.6)))));
+}
+
+/** Between circles stacked in one column, ring included. */
+const stackGap = 40;
+/** A phone shows its circles smaller than a desktop does. */
+const stackWidth = 340;
+
+const sizeAt = (index: number) => sizes[index % sizes.length] ?? 260;
+const coloursAt = (index: number) => palette[index % palette.length] ?? palette[0];
+
+function stacked(count: number) {
+  let top = 0;
+  const orbs: Orb[] = Array.from({ length: count }, (_, index) => {
+    const size = sizeAt(index);
+    const y = top + stackGap / 2 + size / 2;
+    top += size + stackGap;
+    return { x: stackWidth / 2, y, size, colours: coloursAt(index) };
+  });
+  return { orbs, width: stackWidth, height: Math.max(top, stackGap) };
+}
 
 /** Each position in the list gets the same colour, size and drift every time. */
-export function orbStyle(index: number) {
-  const [from, to] = palette[index % palette.length] ?? palette[0];
-  return {
-    '--from': from,
-    '--to': to,
-    '--size': `${sizes[index % sizes.length] ?? 260}px`,
-    translate: `0 ${offsets[index % offsets.length] ?? 0}px`,
-  };
+export function layoutUniverse(count: number, columns: number) {
+  if (columns === 1) return stacked(count);
+  const rows = Math.ceil(count / columns);
+  const width = Math.max(1, Math.min(count, columns)) * cell.width;
+  const orbs: Orb[] = Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / columns);
+    const inRow = Math.min(columns, count - row * columns);
+    const start = (width - inRow * cell.width) / 2;
+    return {
+      x: start + (index % columns) * cell.width + cell.width / 2,
+      y: row * cell.height + cell.height / 2 + (drifts[index % drifts.length] ?? 0),
+      size: sizeAt(index),
+      colours: coloursAt(index),
+    };
+  });
+  return { orbs, width, height: Math.max(1, rows) * cell.height };
 }

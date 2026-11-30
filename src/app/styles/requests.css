@@ -84,7 +84,8 @@
     left: 0;
     transform-origin: 0 0;
   }
-  .world svg {
+  /* The map's connecting lines only: icons on a canvas keep their own place. */
+  .world > svg {
     position: absolute;
     inset: 0;
     pointer-events: none;

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { MoreHorizontal, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import type { Project, ProjectScope } from '@/entities/project/projectGateway';
 
@@ -12,17 +12,9 @@ import { PendingInvitations } from '@/features/access/PendingInvitations';
 import { UnconfirmedEmail } from '@/features/account/UnconfirmedEmail';
 import { InboxBell } from '@/features/notifications/InboxBell';
 import { ProjectModal } from '@/features/projects/ProjectModal';
-import { orbStyle } from '@/pages/universe/orbLayout';
+import { UniverseCanvas } from '@/pages/universe/UniverseCanvas';
 import { queryKeys } from '@/shared/api/queryKeys';
-import { formatDate } from '@/shared/lib/formatDate';
 import { projectRoute } from '@/shared/lib/projectRoute';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
 import { Modal } from '@/shared/ui/porcelain/Modal';
 import { AccountBar } from '@/widgets/chrome/AccountBar';
@@ -57,57 +49,26 @@ function UniversePage() {
       <AccountBar>
         <InboxBell />
       </AccountBar>
-      <main className="universe">
-        <div className="mx-auto max-w-xl">
+      <main>
+        <UniverseCanvas
+          // A different list starts fitted to the screen again.
+          key={`${scope}:${page}`}
+          projects={projects.data?.items ?? []}
+          onEdit={setEditing}
+        />
+        <div className="universe-notices">
           <UnconfirmedEmail />
           <PendingInvitations />
           <ErrorText errors={[projects.error]} />
         </div>
-        {projects.isPending ? <p className="empty">Loading projects…</p> : null}
+        {projects.isPending ? <p className="empty universe-empty">Loading projects…</p> : null}
         {projects.data?.items.length === 0 ? (
-          <p className="empty">
+          <p className="empty universe-empty">
             {canCreate
               ? 'No projects yet. Create one with the button below.'
               : 'No projects yet. Ask a project owner to give you access.'}
           </p>
         ) : null}
-        <ul className="galaxy">
-          {projects.data?.items.map((project, index) => (
-            <li key={project.id} className="orb-slot" style={orbStyle(index)}>
-              <Link to={projectRoute(project.id)} className="orb">
-                <span className="orb-label">
-                  <bdi className="orb-name">{project.name}</bdi>
-                  <span className="orb-note">Updated {formatDate(project.updatedAt)}</span>
-                </span>
-              </Link>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="icon-button orb-more"
-                    aria-label={`Actions for ${project.name}`}
-                  >
-                    <MoreHorizontal />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-64">
-                  <DropdownMenuLabel>
-                    <bdi>{project.name}</bdi>
-                    <p className="mt-1 line-clamp-3 text-xs font-normal text-muted-foreground">
-                      {project.description ?? 'No description provided.'}
-                    </p>
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem asChild>
-                    <Link to={projectRoute(project.id)}>View</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setEditing(project)}>
-                    Edit or delete project
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </li>
-          ))}
-        </ul>
       </main>
       <nav className="floating dock" aria-label="Main">
         <button

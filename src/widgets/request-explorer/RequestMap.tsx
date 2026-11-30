@@ -1,12 +1,12 @@
-import { Minus, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 
 import type { TagGroup } from '@/entities/api-document/model/readDocument';
 
+import { usePanZoom } from '@/shared/ui/canvas/usePanZoom';
+import { ZoomControls } from '@/shared/ui/canvas/ZoomControls';
 import { PathText } from '@/shared/ui/porcelain/PathText';
 import { Verb } from '@/shared/ui/porcelain/Verb';
 import { columns, layoutMap, mapWidth } from '@/widgets/request-explorer/mapLayout';
-import { usePanZoom } from '@/widgets/request-explorer/usePanZoom';
 
 interface RequestMapProps {
   title: string;
@@ -85,18 +85,7 @@ export function RequestMap({ title, groups, selected, inset, onSelect }: Request
           ))}
         </div>
       </div>
-      <div className="floating zoom">
-        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.2)}>
-          <Minus className="size-4" />
-        </button>
-        <span>{Math.round(view.zoom * 100)}%</span>
-        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.2)}>
-          <Plus className="size-4" />
-        </button>
-        <button type="button" onClick={fit}>
-          Fit
-        </button>
-      </div>
+      <ZoomControls zoom={view.zoom} zoomBy={zoomBy} fit={fit} />
     </>
   );
 }
