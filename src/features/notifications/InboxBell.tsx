@@ -10,7 +10,7 @@ import { Avatar } from '@/entities/people/Avatar';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDate } from '@/shared/lib/formatDate';
 import { plainText } from '@/shared/lib/plainText';
-import { playChime } from '@/shared/lib/playChime';
+import { playChime, prepareChimeOnFirstTap } from '@/shared/lib/playChime';
 import { readPreference, writePreference } from '@/shared/lib/preferences';
 import { projectRoute } from '@/shared/lib/projectRoute';
 import {
@@ -48,6 +48,8 @@ export function InboxBell() {
   });
   const items = list.data?.pages.flatMap((page) => page.items) ?? [];
   const unread = list.data?.pages[0]?.unreadCount;
+
+  useEffect(() => prepareChimeOnFirstTap(), []);
 
   // Only a rise heard while the page is open makes a sound, not what was already waiting.
   const heard = useRef<number | null>(null);
