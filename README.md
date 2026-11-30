@@ -23,6 +23,10 @@ The web app for Schematica: React 19, Vite, TypeScript, Tailwind CSS 4 and a few
 > [Upgrading from v2](https://github.com/Amir-Zouerami/schematica-api#upgrading-from-v2) before you
 > deploy.
 
+> [!CAUTION]
+> **The first account to register on a new installation becomes the administrator.** Register it
+> before anyone else can reach the server.
+
 ## Commands
 
 ```bash
