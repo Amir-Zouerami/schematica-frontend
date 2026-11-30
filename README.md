@@ -6,6 +6,18 @@
 
 The web app for Schematica: React 19, Vite, TypeScript, Tailwind CSS 4 and a few Radix primitives.
 
+<p align="center">
+	<a href="docs/screenshots/request.png"><img src="docs/screenshots/request.png" width="32%" alt="A request opened beside the map"></a>
+	<a href="docs/screenshots/map.png"><img src="docs/screenshots/map.png" width="32%" alt="Every request of an API as a map"></a>
+	<a href="docs/screenshots/projects.png"><img src="docs/screenshots/projects.png" width="32%" alt="The projects overview"></a>
+</p>
+<p align="center">
+	<a href="docs/screenshots/persian.png"><img src="docs/screenshots/persian.png" width="32%" alt="A request written in Persian"></a>
+	<a href="docs/screenshots/editor.png"><img src="docs/screenshots/editor.png" width="32%" alt="The OpenAPI document editor"></a>
+</p>
+
+<p align="center"><sub>Click a picture to see it full size.</sub></p>
+
 ## Commands
 
 ```bash
