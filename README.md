@@ -18,6 +18,11 @@ The web app for Schematica: React 19, Vite, TypeScript, Tailwind CSS 4 and a few
 
 <p align="center"><sub>Click a picture to see it full size.</sub></p>
 
+> [!WARNING]
+> **Upgrading from v2?** Back up your database first. v3 does not migrate v2 data; read
+> [Upgrading from v2](https://github.com/Amir-Zouerami/schematica-api#upgrading-from-v2) before you
+> deploy.
+
 ## Commands
 
 ```bash
