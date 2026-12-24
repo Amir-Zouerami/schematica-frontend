@@ -24,13 +24,24 @@ export class ApiError extends Error {
   }
 }
 
+/** The request never got an answer: the server is down, or the network between is. */
+export class NetworkError extends Error {
+  constructor() {
+    super('Cannot reach the Schematica server. Check your connection, then try again.');
+    this.name = 'NetworkError';
+  }
+}
+
 /** The server answered, but not in the shape this client understands. */
 export class ApiContractError extends Error {
   constructor(
     readonly path: string,
     readonly problem: string,
   ) {
-    super(`Unexpected response from ${path}: ${problem}`);
+    super(
+      'The server sent an answer this app does not understand. The app and the server may be ' +
+        `different versions: reload the page, and update whichever is older. (${path})`,
+    );
     this.name = 'ApiContractError';
   }
 }
@@ -48,7 +59,11 @@ export function describeError(error: unknown): string {
     const problems = Array.isArray(error.details)
       ? error.details.filter((detail): detail is string => typeof detail === 'string')
       : [];
-    return problems.length > 0 ? problems.join(' ') : error.message;
+    const text = problems.length > 0 ? problems.join('; ') : error.message;
+    // A server fault is not the person's to fix, so what to quote when asking for help comes along.
+    return error.status >= 500 && error.requestId !== null
+      ? `${text} (request id ${error.requestId})`
+      : text;
   }
   if (error instanceof Error) return error.message;
   return 'Something went wrong.';

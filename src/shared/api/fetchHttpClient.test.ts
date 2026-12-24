@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { ApiContractError, ApiError, describeError, isStaleWrite } from '@/shared/api/errors';
+import {
+  ApiContractError,
+  ApiError,
+  describeError,
+  isStaleWrite,
+  NetworkError,
+} from '@/shared/api/errors';
 import { createFetchHttpClient } from '@/shared/api/fetchHttpClient';
 import { ifMatch } from '@/shared/api/httpClient';
 
@@ -85,6 +91,65 @@ describe('send', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 400, code: 'VALIDATION_FAILED', requestId: 'r1' });
     expect(describeError(error)).toBe('name must not be empty');
+  });
+
+  it('says the server cannot be reached when the request gets no answer', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const error = await client.send('/projects').catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(NetworkError);
+    expect(describeError(error)).toBe(
+      'Cannot reach the Schematica server. Check your connection, then try again.',
+    );
+  });
+
+  it('lets a request that was cancelled on purpose fail as it was cancelled', async () => {
+    const controller = new AbortController();
+    controller.abort('left the page');
+    fetchMock.mockRejectedValue(controller.signal.reason);
+
+    const error = await client
+      .send('/projects', { signal: controller.signal })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBe('left the page');
+  });
+
+  it('explains an answer that has no message of its own, such as a proxy page', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>Bad gateway</html>', { status: 502 }));
+
+    const error = await client.send('/projects').catch((caught: unknown) => caught);
+
+    expect(describeError(error)).toBe(
+      'The Schematica server is not answering (502). Try again in a moment.',
+    );
+  });
+
+  it('keeps the request id of a server fault, to quote when asking for help', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        { message: 'An unexpected internal error occurred.' },
+        { status: 500, headers: { 'content-type': 'application/json', 'x-request-id': 'r9' } },
+      ),
+    );
+
+    const error = await client.send('/projects').catch((caught: unknown) => caught);
+
+    expect(describeError(error)).toBe('An unexpected internal error occurred. (request id r9)');
+  });
+
+  it('lists several problems with a separator that keeps them apart', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        { message: 'x', details: ['name is required', 'namespaceId must be a valid id'] },
+        { status: 400 },
+      ),
+    );
+
+    const error = await client.send('/projects').catch((caught: unknown) => caught);
+
+    expect(describeError(error)).toBe('name is required; namespaceId must be a valid id');
   });
 
   it('signs the user out when the server rejects the credentials', async () => {

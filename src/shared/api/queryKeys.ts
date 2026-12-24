@@ -13,12 +13,20 @@ export const queryKeys = {
   teams: () => ['teams'] as const,
   picture: (userId: string | undefined) => ['picture', userId] as const,
 
+  /** Under one key, so a change to a namespace refreshes both of its lists. */
+  namespaces: {
+    all: () => ['namespaces'] as const,
+    list: () => ['namespaces', 'list'] as const,
+    withAccess: () => ['namespaces', 'access'] as const,
+  },
   projects: {
     all: () => ['projects'] as const,
     list: (scope: string, page: number) => ['projects', 'list', scope, page] as const,
     detail: (projectId: string) => ['projects', 'detail', projectId] as const,
   },
   access: {
+    /** Every project's, for changes that reach many projects at once. */
+    every: () => ['access'] as const,
     all: (projectId: string) => ['access', projectId] as const,
     mine: (projectId: string) => ['access', projectId, 'mine'] as const,
     list: (projectId: string) => ['access', projectId, 'list'] as const,

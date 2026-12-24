@@ -1,6 +1,6 @@
 import type { ApiHeaders, ApiRequestOptions } from '@/shared/api/httpTypes';
 
-import { ApiContractError, ApiError } from '@/shared/api/errors';
+import { ApiContractError, ApiError, NetworkError } from '@/shared/api/errors';
 import { apiPrefix, type HttpClient } from '@/shared/api/httpClient';
 import { isJsonValue } from '@/shared/types/json';
 
@@ -37,9 +37,7 @@ function toApiError(response: Response, body: unknown, headers: ApiHeaders) {
   const details = 'details' in envelope ? envelope.details : undefined;
 
   return new ApiError(
-    typeof message === 'string' && message.length > 0
-      ? message
-      : `${response.status} ${response.statusText}`,
+    typeof message === 'string' && message.length > 0 ? message : statusMessage(response),
     {
       status: response.status,
       requestId: headers.requestId,
@@ -47,6 +45,22 @@ function toApiError(response: Response, body: unknown, headers: ApiHeaders) {
       details: isJsonValue(details) ? details : null,
     },
   );
+}
+
+/** For an answer with no message of its own, such as a proxy's page when the server is down. */
+function statusMessage(response: Response): string {
+  switch (response.status) {
+    case 502:
+    case 503:
+    case 504:
+      return `The Schematica server is not answering (${response.status}). Try again in a moment.`;
+    case 413:
+      return 'That is too large for the server to accept.';
+    case 429:
+      return 'Too many requests. Wait a moment, then try again.';
+    default:
+      return `The server refused the request (${`${response.status} ${response.statusText}`.trim()}).`;
+  }
 }
 
 export function createFetchHttpClient(settings: FetchClientSettings): HttpClient {
@@ -70,7 +84,14 @@ export function createFetchHttpClient(settings: FetchClientSettings): HttpClient
     if (options.signal !== undefined) init.signal = options.signal;
     if (options.keepalive === true) init.keepalive = true;
 
-    const response = await fetch(buildUrl(path, options.query), init);
+    let response: Response;
+    try {
+      response = await fetch(buildUrl(path, options.query), init);
+    } catch (failure) {
+      // A request that was cancelled on purpose is not a failure to report.
+      if (options.signal?.aborted === true) throw failure;
+      throw new NetworkError();
+    }
     if (!response.ok) {
       // A late answer to an earlier session's request must not end the current one.
       if (response.status === 401 && token !== null && token === settings.getToken()) {
