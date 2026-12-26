@@ -4,6 +4,7 @@ import {
   type ExportArtifact,
   type ExportRecord,
   importFormats,
+  type ImportOutcome,
   type ImportPreview,
   type ImportRecord,
   type TransferGateway,
@@ -29,6 +30,9 @@ const previewSchema: z.ZodType<ImportPreview> = z.object({
   importJobId: z.string(),
   summary,
   warnings: z.array(finding),
+  environments: z.array(
+    z.object({ name: z.string(), variableCount: z.number(), secretCount: z.number() }),
+  ),
   diff: z.object({
     summary: z.object({
       hasCurrentDocument: z.boolean(),
@@ -37,6 +41,13 @@ const previewSchema: z.ZodType<ImportPreview> = z.object({
       operationChanges: counts,
       schemaChanges: counts,
     }),
+  }),
+});
+
+const outcomeSchema: z.ZodType<ImportOutcome> = z.object({
+  environments: z.object({
+    created: z.array(z.string()),
+    skipped: z.array(z.object({ name: z.string(), reason: z.string() })),
   }),
 });
 
@@ -77,13 +88,14 @@ export function createHttpTransferGateway(http: HttpClient): TransferGateway {
           body: { sourceFormat, content },
         })
       ).data,
-    apply: async (projectId, importJobId, etag, mode) => {
-      await http.send(`${imports(projectId)}/${importJobId}/apply`, {
-        method: 'POST',
-        headers: ifMatch(etag),
-        body: { mode, deleteMissing: false },
-      });
-    },
+    apply: async (projectId, importJobId, etag, mode) =>
+      (
+        await http.read(`${imports(projectId)}/${importJobId}/apply`, outcomeSchema, {
+          method: 'POST',
+          headers: ifMatch(etag),
+          body: { mode, deleteMissing: false },
+        })
+      ).data,
     imports: async (projectId, signal) =>
       (
         await http.read(imports(projectId), z.object({ imports: z.array(importSchema) }), {

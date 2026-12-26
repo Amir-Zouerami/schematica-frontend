@@ -6,6 +6,7 @@ export const importFormats = [
   'curl',
   'postman-collection',
   'insomnia-collection',
+  'tapa-archive',
 ] as const;
 export type ImportFormat = (typeof importFormats)[number];
 
@@ -24,10 +25,23 @@ export interface ChangeCounts {
   unchanged: number;
 }
 
+/** An environment the file carries. It is created when the import is applied, by an owner. */
+export interface ImportedEnvironment {
+  name: string;
+  variableCount: number;
+  secretCount: number;
+}
+
+/** What became of those environments once the import was applied. */
+export interface ImportOutcome {
+  environments: { created: string[]; skipped: { name: string; reason: string }[] };
+}
+
 export interface ImportPreview {
   importJobId: string;
   summary: { title: string; version: string; operationCount: number };
   warnings: Finding[];
+  environments: ImportedEnvironment[];
   diff: {
     summary: {
       hasCurrentDocument: boolean;
@@ -80,7 +94,7 @@ export interface TransferGateway {
     importJobId: string,
     etag: string,
     mode: 'replace' | 'merge',
-  ): Promise<void>;
+  ): Promise<ImportOutcome>;
   imports(projectId: string, signal?: AbortSignal): Promise<ImportRecord[]>;
   export(projectId: string, options: ExportOptions): Promise<ExportArtifact>;
   exported(projectId: string, exportId: string): Promise<ExportArtifact>;

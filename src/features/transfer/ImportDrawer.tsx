@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { useGateways } from '@/entities/gateways/gateways';
 import {
   type ChangeCounts,
+  type ImportedEnvironment,
   importFormats,
+  type ImportOutcome,
   type ImportPreview,
 } from '@/entities/transfer/transferGateway';
 import { FindingsReport } from '@/features/transfer/FindingsReport';
@@ -51,6 +53,43 @@ function Changes({ summary }: { summary: ImportPreview['diff']['summary'] }) {
   );
 }
 
+/** The toast after an import: what was applied, and what became of the environments. */
+function describeOutcome({ environments }: ImportOutcome): string {
+  const parts = ['Import applied.'];
+  if (environments.created.length > 0) {
+    parts.push(`Created ${counted(environments.created.length, 'environment')}.`);
+  }
+  if (environments.skipped.length > 0) {
+    const names = environments.skipped.map((entry) => entry.name).join(', ');
+    const reasons = [...new Set(environments.skipped.map((entry) => entry.reason))].join(' ');
+    parts.push(`Not created: ${names}. ${reasons}`);
+  }
+  return parts.join(' ');
+}
+
+function Environments({ environments }: { environments: readonly ImportedEnvironment[] }) {
+  if (environments.length === 0) return null;
+  return (
+    <div>
+      <h3 className="section-title !mb-1">Environments</h3>
+      <p className="hint-text">
+        Created in the project when you apply, if you are an owner of it. Secrets are created empty.
+      </p>
+      {environments.map((environment) => (
+        <div key={environment.name} className="member">
+          <span className="member-name">
+            <bdi>{environment.name}</bdi>
+          </span>
+          <span className="hint-text">
+            {counted(environment.variableCount, 'variable')}
+            {environment.secretCount > 0 ? `, ${String(environment.secretCount)} secret` : ''}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ImportDrawer({ projectId, onClose }: { projectId: string; onClose: () => void }) {
   const { transfer } = useGateways();
   const client = useQueryClient();
@@ -70,11 +109,14 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
         result.diff.summary.applyPreconditionEtag,
         mode,
       ),
-    onSuccess: async () => {
+    onSuccess: async (outcome) => {
       await client.invalidateQueries({ queryKey: queryKeys.document(projectId) });
+      if (outcome.environments.created.length > 0) {
+        await client.invalidateQueries({ queryKey: queryKeys.environments(projectId) });
+      }
       await client.invalidateQueries({ queryKey: queryKeys.imports(projectId) });
       await client.invalidateQueries({ queryKey: queryKeys.activity(projectId) });
-      toast('Import applied');
+      toast(describeOutcome(outcome));
       onClose();
     },
   });
@@ -117,7 +159,7 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
           Choose file
           <input
             type="file"
-            accept=".yaml,.yml,.json,.txt,.sh"
+            accept=".yaml,.yml,.json,.tapa,.txt,.sh"
             className="sr-only"
             aria-label="Choose a file to import"
             onChange={(event) => {
@@ -132,7 +174,7 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
           <CodeField
             label="Content"
             rows={9}
-            placeholder="Paste a document, a collection or a cURL command."
+            placeholder="Paste a document, a collection, a TAPA archive or a cURL command."
             value={content}
             onChange={(next) => {
               setContent(next);
@@ -179,6 +221,7 @@ export function ImportDrawer({ projectId, onClose }: { projectId: string; onClos
             ) : (
               <p className="hint-text">This is the first document for the project.</p>
             )}
+            <Environments environments={result.environments} />
             <FindingsReport findings={result.warnings} />
             {isStaleWrite(apply.error) ? (
               <p className="error-text">
