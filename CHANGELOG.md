@@ -2,7 +2,7 @@
 
 All notable changes to the Schematica web app are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.1.0] - 2026-12-29
 
 ### Added
 
@@ -27,6 +27,6 @@ All notable changes to the Schematica web app are kept here. The format follows 
 
 The web app was rebuilt from the ground up on React 19, with layouts for phones and tablets.
 
-[Unreleased]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.1...HEAD
+[3.1.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/Amir-Zouerami/schematica-frontend/releases/tag/v3.0.0
