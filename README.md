@@ -6,6 +6,11 @@
 
 The web app for Schematica: React 19, Vite, TypeScript, Tailwind CSS 4 and a few Radix primitives.
 
+Projects are filed in namespaces: the projects page groups them under their namespace, administrators
+manage namespaces under Admin, and a project can be moved to another one from its menu. The access
+page shows what a project inherits from its namespace. Collections from Postman, Insomnia and TAPA
+(`.tapa` archives, environments included) can be imported into a project.
+
 <p align="center">
 	<a href="docs/screenshots/request.png"><img src="docs/screenshots/request.png" width="32%" alt="A request opened beside the map"></a>
 	<a href="docs/screenshots/map.png"><img src="docs/screenshots/map.png" width="32%" alt="Every request of an API as a map"></a>
