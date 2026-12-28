@@ -9,6 +9,7 @@ import { directoryQuery, teamsQuery } from '@/entities/people/queries';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { GrantList } from '@/features/access/GrantList';
 import { InvitationsPanel } from '@/features/access/InvitationsPanel';
+import { NamespaceAccessNotice } from '@/features/access/NamespaceAccessNotice';
 import { RoleSelect } from '@/features/access/RoleSelect';
 import { isStaleWrite } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
@@ -106,8 +107,15 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
             Owners manage the project, its access and environments. Editors change requests. Viewers
             read, export and leave notes.
           </p>
+          <NamespaceAccessNotice
+            inherited={current.inherited}
+            current={current}
+            personName={(userId) => person(userId).label}
+            teamName={teamName}
+          />
           <GrantList
             title="People"
+
             hint="Given access one by one."
             addLabel="Add a person…"
             disabled={locked}
@@ -169,7 +177,7 @@ export function AccessDrawer({ projectId, canManage, onClose }: AccessDrawerProp
           />
           <GrantList
             title="Denied"
-            hint="Cannot see this project at all, even through a team."
+            hint="Cannot see this project at all, even through a team or the namespace."
             addLabel="Deny a person…"
             disabled={locked}
             options={userOptions(current.deniedUserIds)}

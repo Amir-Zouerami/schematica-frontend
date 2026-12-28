@@ -6,6 +6,7 @@ import type { AuthGateway } from '@/entities/auth/authGateway';
 import type { CollaborationGateway } from '@/entities/collaboration/collaborationGateway';
 import type { DocumentGateway } from '@/entities/document/documentGateway';
 import type { EnvironmentGateway } from '@/entities/environment/environmentGateway';
+import type { NamespaceGateway } from '@/entities/namespace/namespaceGateway';
 import type { PeopleGateway } from '@/entities/people/peopleGateway';
 import type { ProjectGateway } from '@/entities/project/projectGateway';
 import type { TransferGateway } from '@/entities/transfer/transferGateway';
@@ -18,6 +19,7 @@ export interface Gateways {
   collaboration: CollaborationGateway;
   documents: DocumentGateway;
   environments: EnvironmentGateway;
+  namespaces: NamespaceGateway;
   people: PeopleGateway;
   projects: ProjectGateway;
   transfer: TransferGateway;

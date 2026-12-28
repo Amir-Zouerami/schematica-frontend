@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, X } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
@@ -8,6 +8,9 @@ import type { LintPolicy, Project, ProjectInput } from '@/entities/project/proje
 import { asObject } from '@/entities/api-document/model/json';
 import { readDocument } from '@/entities/api-document/model/readDocument';
 import { useGateways } from '@/entities/gateways/gateways';
+import { namespacesQuery } from '@/entities/namespace/queries';
+import { MoveProjectModal } from '@/features/projects/MoveProjectModal';
+import { hasUnsavedChanges } from '@/features/projects/projectForm';
 import { replaceServers } from '@/features/projects/replaceServers';
 import { isStaleWrite } from '@/shared/api/errors';
 import { queryKeys } from '@/shared/api/queryKeys';
@@ -30,6 +33,8 @@ interface ProjectModalProps {
   project: Project | null;
   servers: readonly Server[];
   canDelete: boolean;
+  /** Moving a project changes who inherits access, so only owners may. */
+  canMove: boolean;
   onSaved: (project: Project) => void;
   onDeleted?: () => void;
   onClose: () => void;
@@ -42,9 +47,11 @@ export function ProjectModal(props: ProjectModalProps) {
   /** The project as this dialog last saved it, so a retry neither creates nor conflicts twice. */
   const [latest, setLatest] = useState<Project | null>(null);
   const project = latest ?? opened.project;
-  const { documents, projects, transfer } = useGateways();
+  const { documents, namespaces: namespaceGateway, projects, transfer } = useGateways();
+  const namespaces = useQuery(namespacesQuery(namespaceGateway));
   const client = useQueryClient();
   const [input, setInput] = useState<ProjectInput>({
+    namespaceId: project?.namespaceId ?? '',
     name: project?.name ?? '',
     description: project?.description ?? '',
     validation: project?.validation ?? { lintPolicy: 'warn' },
@@ -54,12 +61,17 @@ export function ProjectModal(props: ProjectModalProps) {
     opened.servers.map((entry) => ({ ...entry })),
   );
   const [deleting, setDeleting] = useState(false);
+  const [moving, setMoving] = useState(false);
+  // Where a new project can be filed: the namespaces the person may create projects in.
+  const choices = (namespaces.data ?? []).filter((namespace) => namespace.canCreateProjects);
+  const namespaceId = input.namespaceId || choices[0]?.id || '';
+  const unsaved = project !== null && hasUnsavedChanges(project, input, servers, opened.servers);
   const set = (changes: Partial<ProjectInput>) => setInput({ ...input, ...changes });
 
   const save = useMutation({
     mutationFn: async () => {
       const kept = input.links.filter((link) => link.name.trim() !== '' || link.url.trim() !== '');
-      const values = { ...input, links: kept };
+      const values = { ...input, namespaceId, links: kept };
       const saved =
         project === null
           ? await projects.create(values)
@@ -87,6 +99,8 @@ export function ProjectModal(props: ProjectModalProps) {
       return saved;
     },
     onSuccess: async (saved) => {
+      // A move changes what the project inherits, so what was read about its access is stale.
+      await client.invalidateQueries({ queryKey: queryKeys.access.all(saved.id) });
       await client.invalidateQueries({ queryKey: queryKeys.projects.all() });
       toast(project === null ? 'Project created' : 'Project updated');
       props.onSaved(saved);
@@ -131,6 +145,62 @@ export function ProjectModal(props: ProjectModalProps) {
                 onChange={(event) => set({ name: event.target.value })}
               />
             </label>
+            {project === null ? (
+              <label className="labelled">
+                Namespace
+                <select
+                  className="control"
+                  value={namespaceId}
+                  disabled={choices.length === 0}
+                  onChange={(event) => set({ namespaceId: event.target.value })}
+                >
+                  {choices.map((namespace) => (
+                    <option key={namespace.id} value={namespace.id}>
+                      {namespace.name}
+                    </option>
+                  ))}
+                </select>
+                {namespaces.isSuccess && choices.length === 0 ? (
+                  <span className="hint-text">
+                    You cannot create projects in any namespace. Ask an administrator for a role in
+                    one.
+                  </span>
+                ) : (
+                  <span className="hint-text">
+                    People and teams with a role on the namespace hold it on this project too,
+                    unless the project gives them access of its own.
+                  </span>
+                )}
+              </label>
+            ) : (
+              <div className="labelled">
+                Namespace
+                <div className="row-wrap">
+                  <bdi className="font-semibold">
+                    {namespaces.data?.find((entry) => entry.id === project.namespaceId)?.name ?? ''}
+                  </bdi>
+                  {props.canMove ? (
+                    <>
+                      <button
+                        type="button"
+                        className="button button-small"
+                        disabled={unsaved}
+                        onClick={() => setMoving(true)}
+                      >
+                        Move to another namespace…
+                      </button>
+                      {unsaved ? (
+                        <span className="hint-text">
+                          Save your changes first: moving closes this.
+                        </span>
+                      ) : null}
+                    </>
+                  ) : (
+                    <span className="hint-text">Only an owner of the project can move it.</span>
+                  )}
+                </div>
+              </div>
+            )}
             <label className="labelled">
               Description
               <textarea
@@ -277,12 +347,26 @@ export function ProjectModal(props: ProjectModalProps) {
             <button type="button" className="button" onClick={props.onClose}>
               Cancel
             </button>
-            <button type="submit" className="button button-main" disabled={save.isPending}>
+            <button
+              type="submit"
+              className="button button-main"
+              disabled={save.isPending || namespaceId === ''}
+            >
               {project === null ? 'Create project' : 'Update project'}
             </button>
           </footer>
         </form>
       </Modal>
+      {moving && project !== null ? (
+        <MoveProjectModal
+          project={project}
+          onMoved={(moved) => {
+            setMoving(false);
+            props.onSaved(moved);
+          }}
+          onClose={() => setMoving(false)}
+        />
+      ) : null}
       {deleting && project !== null ? (
         <ConfirmModal
           title="Are you absolutely sure?"

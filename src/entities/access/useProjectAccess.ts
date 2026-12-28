@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import type { Person } from '@/entities/people/peopleGateway';
 
+import { peopleWithAccess } from '@/entities/access/peopleWithAccess';
 import { useGateways } from '@/entities/gateways/gateways';
 import { directoryQuery, teamsQuery } from '@/entities/people/queries';
 import { queryKeys } from '@/shared/api/queryKeys';
@@ -26,7 +27,7 @@ export function usePermissions(projectId: string) {
   };
 }
 
-/** The people who can see a project: its members and teams, without those it denies. */
+/** The people who can see a project. */
 export function useProjectPeople(projectId: string): Person[] {
   const { access, people } = useGateways();
   const list = useQuery({
@@ -37,13 +38,5 @@ export function useProjectPeople(projectId: string): Person[] {
   const teams = useQuery(teamsQuery(people));
   if (list.data === undefined) return [];
 
-  const teamIds = new Set(list.data.teams.map((grant) => grant.teamId));
-  const ids = new Set([
-    ...list.data.members.map((member) => member.userId),
-    ...(teams.data ?? []).filter((team) => teamIds.has(team.id)).flatMap((team) => team.memberIds),
-  ]);
-  const denied = new Set(list.data.deniedUserIds);
-  return (directory.data ?? []).filter(
-    (person) => person.active && ids.has(person.id) && !denied.has(person.id),
-  );
+  return peopleWithAccess(list.data, teams.data ?? [], directory.data ?? []);
 }

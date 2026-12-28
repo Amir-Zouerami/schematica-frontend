@@ -95,6 +95,30 @@
     position: fixed;
     inset: 40% 24px auto;
   }
+  .namespace-heading {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    translate: -50% 0;
+    text-align: center;
+    pointer-events: none;
+  }
+  .namespace-name {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--strong);
+    font-size: 2.2em;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .namespace-note {
+    max-width: 36rem;
+    color: var(--dim);
+    font-size: 0.9em;
+  }
   .orb-slot {
     position: absolute;
     translate: -50% -50%;

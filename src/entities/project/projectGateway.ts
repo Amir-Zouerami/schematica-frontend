@@ -7,6 +7,7 @@ export interface ProjectLink {
 
 export interface Project {
   id: string;
+  namespaceId: string;
   name: string;
   description: string | null;
   validation: { lintPolicy: LintPolicy };
@@ -23,6 +24,7 @@ export interface Page<TItem> {
 }
 
 export interface ProjectInput {
+  namespaceId: string;
   name: string;
   description: string;
   validation: { lintPolicy: LintPolicy };
@@ -36,6 +38,8 @@ export interface ProjectGateway {
   get(projectId: string, signal?: AbortSignal): Promise<Project>;
   create(input: ProjectInput): Promise<Project>;
   update(projectId: string, etag: string, input: ProjectInput): Promise<Project>;
+  /** Files the project in another namespace. Refused if it changed since `etag`, or the name is taken there. */
+  move(projectId: string, etag: string, namespaceId: string): Promise<Project>;
   /** Refused if the project changed since this version of it was loaded. */
   remove(project: Pick<Project, 'id' | 'etag'>): Promise<void>;
 }

@@ -151,6 +151,29 @@
     color: var(--dim);
     font-size: 0.86em;
   }
+  /* An explanation that should be read before changing anything. */
+  .info-box {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--link-soft);
+    color: var(--strong);
+    font-size: 0.88em;
+    line-height: 1.5;
+  }
+  .info-box svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+  .info-box > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
 
   .edit-columns {
     display: grid;

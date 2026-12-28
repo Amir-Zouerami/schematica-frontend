@@ -6,8 +6,17 @@ export interface AccessList {
   deniedUserIds: string[];
 }
 
+/** What the project's namespace gives people, until the project gives them access of its own. */
+export interface InheritedAccess {
+  namespaceId: string;
+  namespaceName: string;
+  members: { userId: string; role: ProjectRole }[];
+  teams: { teamId: string; role: ProjectRole }[];
+}
+
 export interface VersionedAccessList extends AccessList {
   etag: string;
+  inherited: InheritedAccess;
 }
 
 export interface MyAccess {

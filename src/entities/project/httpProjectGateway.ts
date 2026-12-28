@@ -7,6 +7,7 @@ import { pageMetaSchema } from '@/shared/api/pageSchema';
 
 const projectSchema: z.ZodType<Project> = z.object({
   id: z.string(),
+  namespaceId: z.string(),
   name: z.string(),
   description: z.string().nullable(),
   validation: z.object({ lintPolicy: z.enum(['off', 'warn', 'strict']) }),
@@ -17,6 +18,7 @@ const projectSchema: z.ZodType<Project> = z.object({
 });
 
 const bodyOf = (input: ProjectInput) => ({
+  namespaceId: input.namespaceId,
   name: input.name.trim(),
   description: input.description.trim(),
   validation: { ...input.validation },
@@ -42,6 +44,14 @@ export function createHttpProjectGateway(http: HttpClient): ProjectGateway {
         await http.read(`/projects/${projectId}`, projectSchema, {
           method: 'PATCH',
           body: bodyOf(input),
+          headers: ifMatch(etag),
+        })
+      ).data,
+    move: async (projectId, etag, namespaceId) =>
+      (
+        await http.read(`/projects/${projectId}`, projectSchema, {
+          method: 'PATCH',
+          body: { namespaceId },
           headers: ifMatch(etag),
         })
       ).data,

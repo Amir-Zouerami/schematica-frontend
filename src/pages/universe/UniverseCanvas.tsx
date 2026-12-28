@@ -2,9 +2,10 @@ import { MoreHorizontal } from 'lucide-react';
 import { type CSSProperties, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import type { Namespace } from '@/entities/namespace/namespaceGateway';
 import type { Project } from '@/entities/project/projectGateway';
 
-import { layoutUniverse, universeColumns } from '@/pages/universe/orbLayout';
+import { layoutNamespaces, universeColumns } from '@/pages/universe/orbLayout';
 import { formatDate } from '@/shared/lib/formatDate';
 import { projectRoute } from '@/shared/lib/projectRoute';
 import { usePanZoom } from '@/shared/ui/canvas/usePanZoom';
@@ -18,17 +19,29 @@ import {
 } from '@/shared/ui/dropdown-menu';
 
 interface UniverseCanvasProps {
+  /** In the order they are shown, which keeps each namespace's projects together. */
   projects: readonly Project[];
+  namespaces: readonly Namespace[];
   onEdit: (project: Project) => void;
+  onMove: (project: Project) => void;
 }
 
 /** Every project as a circle, on a canvas that is dragged and zoomed rather than scrolled. */
-export function UniverseCanvas({ projects, onEdit }: UniverseCanvasProps) {
+export function UniverseCanvas({ projects, namespaces, onEdit, onMove }: UniverseCanvasProps) {
   const [screenWidth] = useState(() => window.innerWidth);
-  const columns = universeColumns(projects.length, screenWidth);
+  const groups = useMemo(() => groupByNamespace(projects, namespaces), [projects, namespaces]);
+  const ordered = useMemo(() => groups.flatMap((group) => group.projects), [groups]);
+  const columns = universeColumns(
+    Math.max(0, ...groups.map((g) => g.projects.length)),
+    screenWidth,
+  );
   const layout = useMemo(
-    () => layoutUniverse(projects.length, columns),
-    [projects.length, columns],
+    () =>
+      layoutNamespaces(
+        groups.map((group) => group.projects.length),
+        columns,
+      ),
+    [groups, columns],
   );
   // Names stay readable on a phone, where the circles are dragged through one by one.
   const { ref, view, handlers, fit, zoomBy, show } = usePanZoom(
@@ -53,7 +66,23 @@ export function UniverseCanvas({ projects, onEdit }: UniverseCanvasProps) {
             transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
           }}
         >
-          {projects.map((project, index) => {
+          {groups.map((group, index) => {
+            const place = layout.headings[index];
+            if (place === undefined) return null;
+            return (
+              <li
+                key={group.namespace.id}
+                className="namespace-heading"
+                style={{ left: place.x, top: place.y, width: place.width }}
+              >
+                <bdi className="namespace-name">{group.namespace.name}</bdi>
+                {group.namespace.description === null ? null : (
+                  <bdi className="namespace-note">{group.namespace.description}</bdi>
+                )}
+              </li>
+            );
+          })}
+          {ordered.map((project, index) => {
             const orb = layout.orbs[index];
             if (orb === undefined) return null;
             const [from, to] = orb.colours;
@@ -80,7 +109,7 @@ export function UniverseCanvas({ projects, onEdit }: UniverseCanvasProps) {
                     <span className="orb-note">Updated {formatDate(project.updatedAt)}</span>
                   </span>
                 </Link>
-                <ProjectMenu project={project} onEdit={onEdit} />
+                <ProjectMenu project={project} onEdit={onEdit} onMove={onMove} />
               </li>
             );
           })}
@@ -94,9 +123,11 @@ export function UniverseCanvas({ projects, onEdit }: UniverseCanvasProps) {
 function ProjectMenu({
   project,
   onEdit,
+  onMove,
 }: {
   project: Project;
   onEdit: (project: Project) => void;
+  onMove: (project: Project) => void;
 }) {
   return (
     <DropdownMenu>
@@ -120,7 +151,41 @@ function ProjectMenu({
           <Link to={projectRoute(project.id)}>View</Link>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onEdit(project)}>Edit or delete project</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onMove(project)}>
+          Move to another namespace
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+interface ProjectGroup {
+  namespace: Namespace;
+  projects: Project[];
+}
+
+/** The namespaces that hold something, in the order the server listed their projects. */
+function groupByNamespace(
+  projects: readonly Project[],
+  namespaces: readonly Namespace[],
+): ProjectGroup[] {
+  const groups = new Map<string, ProjectGroup>();
+  for (const project of projects) {
+    const group = groups.get(project.namespaceId) ?? {
+      // Until the namespaces arrive, a project is shown under a name that says nothing wrong.
+      namespace: namespaces.find((entry) => entry.id === project.namespaceId) ?? {
+        id: project.namespaceId,
+        name: '',
+        description: null,
+        openCreation: false,
+        isDefault: false,
+        canCreateProjects: false,
+        etag: '',
+      },
+      projects: [],
+    };
+    group.projects.push(project);
+    groups.set(project.namespaceId, group);
+  }
+  return [...groups.values()];
 }

@@ -7,10 +7,12 @@ import type { Project, ProjectScope } from '@/entities/project/projectGateway';
 
 import { documentQuery } from '@/entities/api-document/documentQuery';
 import { useGateways } from '@/entities/gateways/gateways';
+import { namespacesQuery } from '@/entities/namespace/queries';
 import { useSessionStore } from '@/entities/session/sessionStore';
 import { PendingInvitations } from '@/features/access/PendingInvitations';
 import { UnconfirmedEmail } from '@/features/account/UnconfirmedEmail';
 import { InboxBell } from '@/features/notifications/InboxBell';
+import { MoveProjectModal } from '@/features/projects/MoveProjectModal';
 import { ProjectModal } from '@/features/projects/ProjectModal';
 import { UniverseCanvas } from '@/pages/universe/UniverseCanvas';
 import { queryKeys } from '@/shared/api/queryKeys';
@@ -22,13 +24,15 @@ import { Brand } from '@/widgets/chrome/Brand';
 
 /** Every project as a circle. */
 function UniversePage() {
-  const { projects: gateway } = useGateways();
+  const { namespaces: namespaceGateway, projects: gateway } = useGateways();
+  const namespaces = useQuery(namespacesQuery(namespaceGateway));
   const user = useSessionStore((state) => state.user);
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [scope, setScope] = useState<ProjectScope>('mine');
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
+  const [moving, setMoving] = useState<Project | null>(null);
   const projects = useQuery({
     queryKey: queryKeys.projects.list(scope, page),
     queryFn: ({ signal }) => gateway.list(page, scope, signal),
@@ -54,7 +58,9 @@ function UniversePage() {
           // A different list starts fitted to the screen again.
           key={`${scope}:${page}`}
           projects={projects.data?.items ?? []}
+          namespaces={namespaces.data ?? []}
           onEdit={setEditing}
+          onMove={setMoving}
         />
         <div className="universe-notices">
           <UnconfirmedEmail />
@@ -112,13 +118,35 @@ function UniversePage() {
           project={null}
           servers={[]}
           canDelete={false}
+          canMove
           onClose={() => setCreating(false)}
           onSaved={(project) => void navigate(projectRoute(project.id))}
         />
       ) : null}
       {editing !== null ? <EditProject project={editing} onClose={() => setEditing(null)} /> : null}
+      {moving !== null ? <MoveProject project={moving} onClose={() => setMoving(null)} /> : null}
     </>
   );
+}
+
+/** Moving a project is an owner's to do: this asks first, and says so when it is not yours. */
+function MoveProject({ project, onClose }: { project: Project; onClose: () => void }) {
+  const { access } = useGateways();
+  const mine = useQuery({
+    queryKey: queryKeys.access.mine(project.id),
+    queryFn: ({ signal }) => access.mine(project.id, signal),
+  });
+  if (mine.data === undefined) return null;
+  if (!mine.data.permissions.includes('project.members.manage')) {
+    return (
+      <Modal title="Move project" onClose={onClose}>
+        <p className="modal-body">
+          Only an owner of this project can move it to another namespace.
+        </p>
+      </Modal>
+    );
+  }
+  return <MoveProjectModal project={project} onMoved={onClose} onClose={onClose} />;
 }
 
 /** Loads what the dialog needs about a project picked from its circle. */
@@ -144,6 +172,7 @@ function EditProject({ project, onClose }: { project: Project; onClose: () => vo
       project={project}
       servers={document.data?.model.servers ?? []}
       canDelete={permissions.includes('project.delete')}
+      canMove={permissions.includes('project.members.manage')}
       onClose={onClose}
       onSaved={onClose}
       onDeleted={onClose}

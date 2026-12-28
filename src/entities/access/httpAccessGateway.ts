@@ -17,6 +17,12 @@ const accessSchema: z.ZodType<VersionedAccessList> = z.object({
   members: z.array(z.object({ userId: z.string(), role })),
   teams: z.array(z.object({ teamId: z.string(), role })),
   deniedUserIds: z.array(z.string()),
+  inherited: z.object({
+    namespaceId: z.string(),
+    namespaceName: z.string(),
+    members: z.array(z.object({ userId: z.string(), role })),
+    teams: z.array(z.object({ teamId: z.string(), role })),
+  }),
 });
 
 const mineSchema: z.ZodType<MyAccess> = z.object({

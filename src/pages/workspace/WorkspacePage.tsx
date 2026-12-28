@@ -134,6 +134,7 @@ function Workspace({ projectId }: { projectId: string }) {
           project={project.data}
           servers={document.data?.model.servers ?? []}
           canDelete={permissions.canDeleteProject}
+          canMove={permissions.canManageAccess}
           onClose={close}
           onSaved={close}
           onDeleted={() => void navigate('/', { replace: true })}

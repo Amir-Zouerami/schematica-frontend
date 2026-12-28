@@ -7,6 +7,7 @@ import { createHttpAuthGateway } from '@/entities/auth/httpAuthGateway';
 import { createHttpCollaborationGateway } from '@/entities/collaboration/httpCollaborationGateway';
 import { createHttpDocumentGateway } from '@/entities/document/httpDocumentGateway';
 import { createHttpEnvironmentGateway } from '@/entities/environment/httpEnvironmentGateway';
+import { createHttpNamespaceGateway } from '@/entities/namespace/httpNamespaceGateway';
 import { createHttpPeopleGateway } from '@/entities/people/httpPeopleGateway';
 import { createHttpProjectGateway } from '@/entities/project/httpProjectGateway';
 import { createHttpTransferGateway } from '@/entities/transfer/httpTransferGateway';
@@ -20,6 +21,7 @@ export function createGateways(http: HttpClient, baseUrl: string): Gateways {
     collaboration: createHttpCollaborationGateway(http),
     documents: createHttpDocumentGateway(http),
     environments: createHttpEnvironmentGateway(http),
+    namespaces: createHttpNamespaceGateway(http),
     people: createHttpPeopleGateway(http),
     projects: createHttpProjectGateway(http),
     transfer: createHttpTransferGateway(http),

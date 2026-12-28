@@ -63,3 +63,35 @@ export function layoutUniverse(count: number, columns: number) {
   });
   return { orbs, width, height: Math.max(1, rows) * cell.height };
 }
+
+/** Room above each namespace's circles for its name, and between one namespace and the next. */
+const heading = { height: 110, gap: 40 };
+
+export interface NamespaceHeading {
+  /** The centre of the heading, in canvas coordinates. */
+  x: number;
+  /** Its top edge. */
+  y: number;
+  /** The width of the circles beneath it. */
+  width: number;
+}
+
+/**
+ * Lays out several groups of circles, one under another, each below a heading. Circles come back
+ * group after group, so they line up with the projects in that order.
+ */
+export function layoutNamespaces(counts: readonly number[], columns: number) {
+  const groups = counts.map((count) => layoutUniverse(count, columns));
+  const width = Math.max(1, ...groups.map((group) => group.width));
+  const orbs: Orb[] = [];
+  const headings: NamespaceHeading[] = [];
+  let top = 0;
+  for (const group of groups) {
+    const left = (width - group.width) / 2;
+    headings.push({ x: width / 2, y: top, width: group.width });
+    const below = top + heading.height;
+    for (const orb of group.orbs) orbs.push({ ...orb, x: orb.x + left, y: orb.y + below });
+    top = below + group.height + heading.gap;
+  }
+  return { orbs, headings, width, height: Math.max(1, top - heading.gap) };
+}
