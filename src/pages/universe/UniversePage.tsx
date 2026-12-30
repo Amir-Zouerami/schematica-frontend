@@ -94,6 +94,7 @@ function UniversePage() {
           key={`${scope}:${page}:${selectedNamespaceId ?? 'all'}`}
           projects={visibleProjects}
           namespaces={namespaces.data ?? []}
+          isAllView={selectedNamespaceId === null}
           onEdit={setEditing}
           onMove={setMoving}
         />

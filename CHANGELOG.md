@@ -2,6 +2,12 @@
 
 All notable changes to the Schematica web app are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.4.1] - 2026-12-30
+
+### Fixed
+
+- When **All namespaces** is selected on the projects page and only one namespace group is on the current page, the canvas heading now displays **All namespaces** instead of that namespace's name and description.
+
 ## [3.4.0] - 2026-12-30
 
 ### Added
@@ -54,6 +60,7 @@ All notable changes to the Schematica web app are kept here. The format follows 
 
 The web app was rebuilt from the ground up on React 19, with layouts for phones and tablets.
 
+[3.4.1]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.1.0...v3.2.0

@@ -22,12 +22,20 @@ interface UniverseCanvasProps {
   /** In the order they are shown, which keeps each namespace's projects together. */
   projects: readonly Project[];
   namespaces: readonly Namespace[];
+  /** True when the user explicitly chose "All namespaces". */
+  isAllView?: boolean;
   onEdit: (project: Project) => void;
   onMove: (project: Project) => void;
 }
 
 /** Every project as a circle, on a canvas that is dragged and zoomed rather than scrolled. */
-export function UniverseCanvas({ projects, namespaces, onEdit, onMove }: UniverseCanvasProps) {
+export function UniverseCanvas({
+  projects,
+  namespaces,
+  isAllView = false,
+  onEdit,
+  onMove,
+}: UniverseCanvasProps) {
   const [screenWidth] = useState(() => window.innerWidth);
   const groups = useMemo(() => groupByNamespace(projects, namespaces), [projects, namespaces]);
   const ordered = useMemo(() => groups.flatMap((group) => group.projects), [groups]);
@@ -69,16 +77,20 @@ export function UniverseCanvas({ projects, namespaces, onEdit, onMove }: Univers
           {groups.map((group, index) => {
             const place = layout.headings[index];
             if (place === undefined) return null;
+            const label =
+              isAllView && groups.length === 1 ? 'All namespaces' : group.namespace.name;
+            const description =
+              isAllView && groups.length === 1
+                ? 'Projects across all namespaces.'
+                : group.namespace.description;
             return (
               <li
                 key={group.namespace.id}
                 className="namespace-heading"
                 style={{ left: place.x, top: place.y, width: place.width }}
               >
-                <bdi className="namespace-name">{group.namespace.name}</bdi>
-                {group.namespace.description === null ? null : (
-                  <bdi className="namespace-note">{group.namespace.description}</bdi>
-                )}
+                <bdi className="namespace-name">{label}</bdi>
+                {description === null ? null : <bdi className="namespace-note">{description}</bdi>}
               </li>
             );
           })}
