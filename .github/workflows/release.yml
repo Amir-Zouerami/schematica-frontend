@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a version tag publishes the release with the notes in docs/releases/<tag>.md. The
+# Pushing a version tag publishes the release with the notes extracted from CHANGELOG.md. The
 # ready-to-run archive is attached to the server's release, which builds this app into it.
 on:
   push:
@@ -18,5 +18,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ver="${GITHUB_REF_NAME#v}"
+          test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+          awk -v v="$ver" '
+            index($0, "## [" v "]") == 1 { in_sec=1; next }
+            in_sec && (/^## \[/ || /^\[[^\]]+\]: /) { exit }
+            in_sec { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "Schematica ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
+            --title "Schematica $ver" --notes-file release-notes.md
