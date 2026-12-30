@@ -2,6 +2,12 @@
 
 All notable changes to the Schematica web app are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.4.0] - 2026-12-30
+
+### Added
+
+- Bulk project transfer in the **Namespaces** admin panel: open **Transfer projects** (or **Transfer** on any namespace card) to search across all projects, select any set of them, and move them to another namespace in one batch with live progress and per-project error reporting.
+
 ## [3.3.0] - 2026-12-30
 
 ### Changed
@@ -48,6 +54,7 @@ All notable changes to the Schematica web app are kept here. The format follows 
 
 The web app was rebuilt from the ground up on React 19, with layouts for phones and tablets.
 
+[3.4.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.1...v3.1.0

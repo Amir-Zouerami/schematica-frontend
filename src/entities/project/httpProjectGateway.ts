@@ -35,6 +35,26 @@ export function createHttpProjectGateway(http: HttpClient): ProjectGateway {
           { query: { page, pageSize: 12, scope }, signal },
         )
       ).data,
+    listAll: async (scope, signal) => {
+      const pageSchema = z.object({ items: z.array(projectSchema), meta: pageMetaSchema });
+      const first = (
+        await http.read('/projects', pageSchema, {
+          query: { page: 1, pageSize: 100, scope },
+          signal,
+        })
+      ).data;
+      const byId = new Map(first.items.map((item) => [item.id, item]));
+      for (let page = 2; page <= first.meta.totalPages; page += 1) {
+        const next = (
+          await http.read('/projects', pageSchema, {
+            query: { page, pageSize: 100, scope },
+            signal,
+          })
+        ).data;
+        for (const item of next.items) byId.set(item.id, item);
+      }
+      return [...byId.values()];
+    },
     get: async (projectId, signal) =>
       (await http.read(`/projects/${projectId}`, projectSchema, { signal })).data,
     create: async (input) =>

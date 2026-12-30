@@ -35,6 +35,8 @@ export type ProjectScope = 'mine' | 'all';
 
 export interface ProjectGateway {
   list(page: number, scope: ProjectScope, signal?: AbortSignal): Promise<Page<Project>>;
+  /** Loads every project across all pages (up to 100 per request). */
+  listAll(scope: ProjectScope, signal?: AbortSignal): Promise<Project[]>;
   get(projectId: string, signal?: AbortSignal): Promise<Project>;
   create(input: ProjectInput): Promise<Project>;
   update(projectId: string, etag: string, input: ProjectInput): Promise<Project>;

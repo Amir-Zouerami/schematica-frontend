@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FolderOpen, Plus } from 'lucide-react';
+import { ArrowRightLeft, FolderOpen, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import type { NamespaceAccess, NamespaceInput } from '@/entities/namespace/namespaceGateway';
@@ -7,6 +7,7 @@ import type { NamespaceAccess, NamespaceInput } from '@/entities/namespace/names
 import { useGateways } from '@/entities/gateways/gateways';
 import { namespaceAccessQuery } from '@/entities/namespace/queries';
 import { teamsQuery } from '@/entities/people/queries';
+import { BulkTransferModal } from '@/features/admin/BulkTransferModal';
 import { NamespaceForm } from '@/features/admin/NamespaceForm';
 import { adminUsersQuery } from '@/features/admin/queries';
 import { isStaleWrite } from '@/shared/api/errors';
@@ -22,6 +23,7 @@ export function NamespacesPanel() {
   const teams = useQuery(teamsQuery(people));
   const [editing, setEditing] = useState<NamespaceAccess | 'new' | null>(null);
   const [deleting, setDeleting] = useState<NamespaceAccess | null>(null);
+  const [transferringFrom, setTransferringFrom] = useState<string | null | undefined>(undefined);
   // Roles on a namespace reach its projects, so what is known about their access is stale too.
   const refresh = () =>
     Promise.all([
@@ -67,10 +69,21 @@ export function NamespacesPanel() {
             sets its own access.
           </p>
         </div>
-        <button type="button" className="button button-main" onClick={() => edit('new')}>
-          <Plus className="size-4" />
-          Create namespace
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="button"
+            disabled={(namespaces.data ?? []).length < 2}
+            onClick={() => setTransferringFrom(null)}
+          >
+            <ArrowRightLeft className="size-4" />
+            Transfer projects
+          </button>
+          <button type="button" className="button button-main" onClick={() => edit('new')}>
+            <Plus className="size-4" />
+            Create namespace
+          </button>
+        </div>
       </div>
 
       {editing === null ? null : (
@@ -137,7 +150,16 @@ export function NamespacesPanel() {
                 {namespace.members.length} {namespace.members.length === 1 ? 'person' : 'people'} ·{' '}
                 {namespace.teams.length} {namespace.teams.length === 1 ? 'team' : 'teams'}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {(namespaces.data ?? []).length < 2 ? null : (
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => setTransferringFrom(namespace.id)}
+                  >
+                    Transfer
+                  </button>
+                )}
                 <button type="button" className="link-button" onClick={() => edit(namespace)}>
                   Edit
                 </button>
@@ -170,6 +192,13 @@ export function NamespacesPanel() {
         >
           <bdi>{deleting.name}</bdi> must hold no projects. Move or delete them first.
         </ConfirmModal>
+      )}
+      {transferringFrom === undefined ? null : (
+        <BulkTransferModal
+          namespaces={namespaces.data ?? []}
+          initialSourceId={transferringFrom}
+          onClose={() => setTransferringFrom(undefined)}
+        />
       )}
     </>
   );
