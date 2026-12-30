@@ -141,7 +141,7 @@ export function NamespacesPanel() {
                 <button type="button" className="link-button" onClick={() => edit(namespace)}>
                   Edit
                 </button>
-                {namespace.isDefault ? null : (
+                {(namespaces.data ?? []).length <= 1 ? null : (
                   <button
                     type="button"
                     className="link-button !text-[var(--danger)]"

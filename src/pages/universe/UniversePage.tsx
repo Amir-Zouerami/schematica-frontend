@@ -35,7 +35,6 @@ function UniversePage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const [moving, setMoving] = useState<Project | null>(null);
-  const selectedNamespaceId = params.get('namespace');
   const projects = useQuery({
     queryKey: queryKeys.projects.list(scope, page),
     queryFn: ({ signal }) => gateway.list(page, scope, signal),
@@ -45,18 +44,37 @@ function UniversePage() {
   const isAdmin = user?.systemRole === 'admin';
   const canCreate = user?.systemRole !== 'guest';
 
+  const namespaceList = namespaces.data ?? [];
   const allProjects = projects.data?.items ?? [];
   const namespaceCounts = new Map<string, number>();
   for (const project of allProjects) {
     namespaceCounts.set(project.namespaceId, (namespaceCounts.get(project.namespaceId) ?? 0) + 1);
   }
+  const rawNamespaceParam = params.get('namespace');
+  const firstNamespaceWithProjects =
+    namespaceList.find((ns) => (namespaceCounts.get(ns.id) ?? 0) > 0)?.id ??
+    namespaceList[0]?.id ??
+    null;
+  const isExplicitAll = rawNamespaceParam === 'all';
+  const paramMatchesNamespace =
+    rawNamespaceParam !== null &&
+    rawNamespaceParam !== 'all' &&
+    namespaceList.some((ns) => ns.id === rawNamespaceParam);
+  // Default to a single namespace (never "all") so crowded instances stay focused.
+  const selectedNamespaceId = isExplicitAll
+    ? null
+    : paramMatchesNamespace
+      ? rawNamespaceParam
+      : firstNamespaceWithProjects;
   const visibleProjects =
-    selectedNamespaceId === null
+    isExplicitAll || (namespaces.data !== undefined && namespaceList.length === 0)
       ? allProjects
-      : allProjects.filter((project) => project.namespaceId === selectedNamespaceId);
+      : selectedNamespaceId === null
+        ? []
+        : allProjects.filter((project) => project.namespaceId === selectedNamespaceId);
 
   const selectNamespace = (namespaceId: string | null) => {
-    setParams(namespaceId === null ? {} : { namespace: namespaceId }, { replace: true });
+    setParams({ namespace: namespaceId === null ? 'all' : namespaceId }, { replace: true });
   };
 
   const choose = (next: ProjectScope) => {
@@ -91,8 +109,12 @@ function UniversePage() {
           <PendingInvitations />
           <ErrorText errors={[projects.error]} />
         </div>
-        {projects.isPending ? <p className="empty universe-empty">Loading projects…</p> : null}
-        {projects.data !== undefined && visibleProjects.length === 0 ? (
+        {projects.isPending || (!isExplicitAll && namespaces.isPending) ? (
+          <p className="empty universe-empty">Loading projects…</p>
+        ) : null}
+        {projects.data !== undefined &&
+        (isExplicitAll || !namespaces.isPending) &&
+        visibleProjects.length === 0 ? (
           <div className="empty universe-empty">
             <p>
               {selectedNamespaceId !== null

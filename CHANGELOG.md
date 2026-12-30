@@ -2,6 +2,13 @@
 
 All notable changes to the Schematica web app are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] - 2026-12-30
+
+### Changed
+
+- The projects page now defaults to the first namespace with projects (or the first namespace) instead of **All namespaces**. **All namespaces** stays pinned at the top of the rail and is only highlighted when explicitly selected (`?namespace=all`).
+- Administrators can delete the default namespace from the **Namespaces** admin panel once it has no projects and at least one other namespace remains.
+
 ## [3.2.0] - 2026-12-30
 
 ### Added
@@ -41,6 +48,7 @@ All notable changes to the Schematica web app are kept here. The format follows 
 
 The web app was rebuilt from the ground up on React 19, with layouts for phones and tablets.
 
+[3.3.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.0...v3.0.1
