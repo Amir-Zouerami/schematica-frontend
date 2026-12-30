@@ -2,6 +2,20 @@
 
 All notable changes to the Schematica web app are kept here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-30
+
+### Added
+
+- Full-page admin console at `/admin` replacing the admin modal, with Porcelain styling, light and dark theme support, a sticky sidebar with live section counts and database health status, URL-synced tabs (`?tab=`), and an Overview dashboard showing account, project, team, and record counts plus recent audit activity.
+- Left floating namespace filter rail on the projects page with a fixed scrollable height, pinned **All namespaces** entry, search input when there are more than six namespaces, stable dot colors, filtered count, `?namespace=` URL sync, and a collapsible toggle pill on mobile screens.
+- Backup download and delete actions in Maintenance wired to the server's backup read and delete endpoints.
+
+### Changed
+
+- Admin tables, forms, drawers, and toolbars adapt to narrow mobile screens without horizontal overflow.
+- Maintenance keeps backup and prune actions available even while the integrity check is loading or fails.
+- Audit log filter inputs are controlled and user/backup action states are scoped to the specific row being updated.
+
 ## [3.1.0] - 2026-12-29
 
 ### Added
@@ -27,6 +41,7 @@ All notable changes to the Schematica web app are kept here. The format follows 
 
 The web app was rebuilt from the ground up on React 19, with layouts for phones and tablets.
 
+[3.2.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/Amir-Zouerami/schematica-frontend/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/Amir-Zouerami/schematica-frontend/releases/tag/v3.0.0

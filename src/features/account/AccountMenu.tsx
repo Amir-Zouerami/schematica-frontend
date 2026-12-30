@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImageIcon, KeyRound, LogOut, Shield } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { useGateways } from '@/entities/gateways/gateways';
 import { Avatar } from '@/entities/people/Avatar';
@@ -17,15 +18,14 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 
-const AdminModal = lazy(() => import('@/features/admin/AdminModal'));
-
 export function AccountMenu() {
   const { auth, people } = useGateways();
+  const navigate = useNavigate();
   const user = useSessionStore((state) => state.user);
   const signOut = useSessionStore((state) => state.signOut);
   const client = useQueryClient();
   const teams = useQuery(teamsQuery(people));
-  const [dialog, setDialog] = useState<'admin' | 'picture' | 'password' | null>(null);
+  const [dialog, setDialog] = useState<'picture' | 'password' | null>(null);
 
   if (user === null) return null;
   const mine = (teams.data ?? []).filter((team) => team.memberIds.includes(user.id));
@@ -62,7 +62,7 @@ export function AccountMenu() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           {user.systemRole === 'admin' ? (
-            <DropdownMenuItem onSelect={() => setDialog('admin')}>
+            <DropdownMenuItem onSelect={() => void navigate('/admin')}>
               <Shield className="size-4" />
               Admin panel
             </DropdownMenuItem>
@@ -81,11 +81,6 @@ export function AccountMenu() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {dialog === 'admin' ? (
-        <Suspense fallback={null}>
-          <AdminModal onClose={() => setDialog(null)} />
-        </Suspense>
-      ) : null}
       {dialog === 'picture' ? (
         <PictureModal userId={user.id} name={user.displayName} onClose={() => setDialog(null)} />
       ) : null}

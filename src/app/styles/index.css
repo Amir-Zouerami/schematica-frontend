@@ -9,6 +9,7 @@
 @import './markdown.css';
 @import './code-field.css';
 @import './narrow.css';
+@import './admin.css';
 
 @custom-variant dark (&:is(.dark *));
 

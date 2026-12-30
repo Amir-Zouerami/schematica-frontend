@@ -35,8 +35,12 @@ export function SignUpPanel() {
   const shown = { ...settings.data, ...chosen };
 
   const option = (name: keyof SignUpSettings, label: string, hint: string) => (
-    <div>
-      <label className="check">
+    <div className="admin-setting-row">
+      <div>
+        <div className="admin-setting-title">{label}</div>
+        <div className="admin-setting-desc">{hint}</div>
+      </div>
+      <label className="admin-switch" aria-label={label}>
         <input
           type="checkbox"
           checked={shown[name] === true}
@@ -47,27 +51,36 @@ export function SignUpPanel() {
             save.mutate(change);
           }}
         />
-        {label}
+        <span className="admin-switch-track" />
       </label>
-      <p className="hint-text">{hint}</p>
     </div>
   );
 
   return (
-    <div className="stack">
-      {option(
-        'password',
-        'Anyone can create an account with an email and a password',
-        'Off: only administrators create accounts, under Users.',
-      )}
-      {info.data?.auth.gitlabEnabled === true
-        ? option(
-            'external',
-            'New people can join by signing in with GitLab',
-            'They start as guests. People who already have a GitLab account here can always sign in.',
-          )
-        : null}
+    <>
+      <div className="admin-page-head">
+        <div>
+          <h1>Sign-up & access</h1>
+          <p>Decide who may create an account on this instance. Changes save immediately.</p>
+        </div>
+      </div>
+
       <ErrorText errors={[settings.error, save.error]} />
-    </div>
+
+      <div className="admin-card overflow-hidden">
+        {option(
+          'password',
+          'Email & password registration',
+          'Anyone can create an account with an email address and a password. When off, only administrators create accounts under Users.',
+        )}
+        {info.data?.auth.gitlabEnabled === true
+          ? option(
+              'external',
+              'New accounts via GitLab sign-in',
+              'They start as guests. People who already have a GitLab account here can always sign in.',
+            )
+          : null}
+      </div>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { FolderOpen, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import type { NamespaceAccess, NamespaceInput } from '@/entities/namespace/namespaceGateway';
@@ -57,31 +58,35 @@ export function NamespacesPanel() {
   };
 
   return (
-    <div className="stack">
-      <p className="hint-text">
-        A namespace groups projects. People and teams given a role on it hold that role on every
-        project inside, unless a project gives them access of its own.
-      </p>
-      <div className="row-wrap">
-        <button
-          type="button"
-          className="button button-small button-main push-end"
-          onClick={() => edit('new')}
-        >
+    <>
+      <div className="admin-page-head">
+        <div>
+          <h1>Namespaces</h1>
+          <p>
+            Group projects and inherit default roles across every project inside unless a project
+            sets its own access.
+          </p>
+        </div>
+        <button type="button" className="button button-main" onClick={() => edit('new')}>
+          <Plus className="size-4" />
           Create namespace
         </button>
       </div>
+
       {editing === null ? null : (
-        <NamespaceForm
-          key={editing === 'new' ? 'new' : editing.id}
-          namespace={editing === 'new' ? null : editing}
-          users={users.data ?? []}
-          teams={teams.data ?? []}
-          pending={save.isPending}
-          onSave={(input) => save.mutate(input)}
-          onCancel={() => setEditing(null)}
-        />
+        <div className="admin-card admin-form-card">
+          <NamespaceForm
+            key={editing === 'new' ? 'new' : editing.id}
+            namespace={editing === 'new' ? null : editing}
+            users={users.data ?? []}
+            teams={teams.data ?? []}
+            pending={save.isPending}
+            onSave={(input) => save.mutate(input)}
+            onCancel={() => setEditing(null)}
+          />
+        </div>
       )}
+
       {isStaleWrite(save.error) ? (
         <p className="error-text" role="alert">
           Someone else changed this namespace. Their version is shown now; make your change again.
@@ -89,35 +94,71 @@ export function NamespacesPanel() {
       ) : (
         <ErrorText errors={[namespaces.error, users.error, teams.error, save.error]} />
       )}
-      {(namespaces.data ?? []).map((namespace) => (
-        <div key={namespace.id} className="member">
-          <span className="member-name">
-            <bdi className="font-semibold">{namespace.name}</bdi>
-            <span className="hint-text block">
-              {namespace.members.length} {namespace.members.length === 1 ? 'person' : 'people'} ·{' '}
-              {namespace.teams.length} {namespace.teams.length === 1 ? 'team' : 'teams'}
-              {namespace.openCreation ? ' · anyone may create projects' : ''}
-              {namespace.description === null ? '' : ' · '}
-              {namespace.description === null ? null : <bdi>{namespace.description}</bdi>}
-            </span>
-          </span>
-          <button type="button" className="link-button" onClick={() => edit(namespace)}>
-            Edit
-          </button>
-          {namespace.isDefault ? null : (
-            <button
-              type="button"
-              className="link-button !text-[var(--danger)]"
-              onClick={() => {
-                remove.reset();
-                setDeleting(namespace);
-              }}
-            >
-              Delete
-            </button>
-          )}
-        </div>
-      ))}
+
+      <div className="admin-entity-grid">
+        {(namespaces.data ?? []).map((namespace) => (
+          <div key={namespace.id} className="admin-card admin-entity-card">
+            <div className="admin-entity-top">
+              <div className="admin-entity-icon">
+                <FolderOpen />
+              </div>
+              <div className="min-w-0">
+                <h3 className="admin-entity-title">
+                  <bdi>{namespace.name}</bdi>
+                  {namespace.isDefault ? <span className="admin-badge">default</span> : null}
+                </h3>
+                {namespace.description === null ? null : (
+                  <p className="admin-entity-desc">
+                    <bdi>{namespace.description}</bdi>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {namespace.openCreation ? (
+                <span className="admin-badge admin-badge-ok">Anyone may create projects</span>
+              ) : (
+                <span className="admin-badge">Role required to create</span>
+              )}
+              {namespace.teams.slice(0, 3).map((grant) => {
+                const name =
+                  (teams.data ?? []).find((team) => team.id === grant.teamId)?.name ?? 'Team';
+                return (
+                  <span key={grant.teamId} className="admin-badge admin-badge-admin" dir="auto">
+                    {name} · {grant.role}
+                  </span>
+                );
+              })}
+            </div>
+
+            <div className="admin-entity-foot">
+              <span className="hint-text">
+                {namespace.members.length} {namespace.members.length === 1 ? 'person' : 'people'} ·{' '}
+                {namespace.teams.length} {namespace.teams.length === 1 ? 'team' : 'teams'}
+              </span>
+              <div className="flex items-center gap-2">
+                <button type="button" className="link-button" onClick={() => edit(namespace)}>
+                  Edit
+                </button>
+                {namespace.isDefault ? null : (
+                  <button
+                    type="button"
+                    className="link-button !text-[var(--danger)]"
+                    onClick={() => {
+                      remove.reset();
+                      setDeleting(namespace);
+                    }}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
       {deleting === null ? null : (
         <ConfirmModal
           title="Delete namespace?"
@@ -130,6 +171,6 @@ export function NamespacesPanel() {
           <bdi>{deleting.name}</bdi> must hold no projects. Move or delete them first.
         </ConfirmModal>
       )}
-    </div>
+    </>
   );
 }

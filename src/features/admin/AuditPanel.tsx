@@ -8,8 +8,8 @@ import { adminUsersQuery } from '@/features/admin/queries';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { formatDateTime } from '@/shared/lib/formatDate';
 import { CodeBlock } from '@/shared/ui/porcelain/CodeBlock';
+import { Drawer } from '@/shared/ui/porcelain/Drawer';
 import { ErrorText } from '@/shared/ui/porcelain/ErrorText';
-import { Modal } from '@/shared/ui/porcelain/Modal';
 import { Pager } from '@/shared/ui/porcelain/Pager';
 
 export function AuditPanel() {
@@ -34,80 +34,103 @@ export function AuditPanel() {
   };
 
   return (
-    <div className="stack">
-      <div className="form-grid">
-        <select
-          className="control control-small"
-          aria-label="Filter by actor"
-          value={filter.actorId ?? ''}
-          onChange={(event) => set('actorId', event.target.value)}
-        >
-          <option value="">Every actor</option>
-          {users.data?.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.displayName}
-            </option>
-          ))}
-        </select>
-        <input
-          className="control control-small"
-          aria-label="Filter by action"
-          placeholder="Action, e.g. project.created"
-          dir="ltr"
-          onChange={(event) => set('action', event.target.value)}
-        />
-        <input
-          className="control control-small"
-          aria-label="Filter by target"
-          placeholder="Target id"
-          dir="ltr"
-          onChange={(event) => set('targetId', event.target.value)}
-        />
+    <>
+      <div className="admin-page-head">
+        <div>
+          <h1>Audit trail</h1>
+          <p>Immutable log of administrative, access, project and import actions.</p>
+        </div>
       </div>
+
       <ErrorText errors={[events.error]} />
-      <div className="table-scroll">
-        <table className="data-table data-table-stack">
-          <thead>
-            <tr>
-              <th>When</th>
-              <th>Actor</th>
-              <th>Action</th>
-              <th>What happened</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {events.data?.items.map((event) => (
-              <tr key={event.id}>
-                <td className="whitespace-nowrap">{formatDateTime(event.occurredAt)}</td>
-                <td dir="auto">{event.actor.displayName ?? 'Someone'}</td>
-                <td>
-                  <code dir="ltr">{event.action}</code>
-                </td>
-                <td dir="auto">{event.summary}</td>
-                <td className="cell-actions">
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => setDetails(JSON.stringify(event, null, 2))}
-                  >
-                    Details
-                  </button>
-                </td>
-              </tr>
+
+      <div className="admin-card overflow-hidden">
+        <div className="admin-toolbar">
+          <select
+            className="control control-small"
+            aria-label="Filter by actor"
+            value={filter.actorId ?? ''}
+            onChange={(event) => set('actorId', event.target.value)}
+          >
+            <option value="">Every actor</option>
+            {users.data?.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.displayName}
+              </option>
             ))}
-          </tbody>
-        </table>
+          </select>
+          <input
+            className="control control-small w-56"
+            aria-label="Filter by action"
+            placeholder="Action, e.g. project.created"
+            dir="ltr"
+            value={filter.action ?? ''}
+            onChange={(event) => set('action', event.target.value)}
+          />
+          <input
+            className="control control-small w-48"
+            aria-label="Filter by target"
+            placeholder="Target id"
+            dir="ltr"
+            value={filter.targetId ?? ''}
+            onChange={(event) => set('targetId', event.target.value)}
+          />
+        </div>
+
+        <div className="table-scroll">
+          <table className="data-table data-table-stack">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>What happened</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {events.data?.items.map((event) => (
+                <tr key={event.id}>
+                  <td className="whitespace-nowrap hint-text">{formatDateTime(event.occurredAt)}</td>
+                  <td dir="auto" className="font-semibold text-[var(--strong)]">
+                    {event.actor.displayName ?? 'Someone'}
+                  </td>
+                  <td>
+                    <code className="admin-action-code" dir="ltr">
+                      {event.action}
+                    </code>
+                  </td>
+                  <td dir="auto">{event.summary}</td>
+                  <td className="cell-actions">
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => setDetails(JSON.stringify(event, null, 2))}
+                    >
+                      Details
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {events.data?.items.length === 0 ? <p className="empty">No events found.</p> : null}
+
+        <div className="admin-card-footer">
+          <span>
+            Page {page} of {events.data?.meta.totalPages ?? 1}
+          </span>
+          <Pager page={page} totalPages={events.data?.meta.totalPages ?? 1} onPage={setPage} />
+        </div>
       </div>
-      {events.data?.items.length === 0 ? <p className="empty">No events found.</p> : null}
-      <Pager page={page} totalPages={events.data?.meta.totalPages ?? 1} onPage={setPage} />
+
       {details === null ? null : (
-        <Modal size="wide" title="Audit event" onClose={() => setDetails(null)}>
-          <div className="modal-body">
-            <CodeBlock code={details} language="json" />
-          </div>
-        </Modal>
+        <Drawer title="Audit event" onClose={() => setDetails(null)}>
+          <CodeBlock code={details} language="json" />
+        </Drawer>
       )}
-    </div>
+    </>
   );
 }

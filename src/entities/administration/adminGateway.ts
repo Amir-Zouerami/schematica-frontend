@@ -34,6 +34,11 @@ export interface Backup {
   sizeBytes: number;
 }
 
+export interface BackupDetail {
+  summary: Backup;
+  snapshot: Record<string, unknown>;
+}
+
 /** Which ways a person may create their own account. */
 export interface SignUpSettings {
   password: boolean;
@@ -73,6 +78,8 @@ export interface AdminGateway {
   auditEvents(page: number, filter: AuditFilter, signal?: AbortSignal): Promise<Page<AuditEvent>>;
   integrity(signal?: AbortSignal): Promise<IntegrityReport>;
   backups(signal?: AbortSignal): Promise<Backup[]>;
+  readBackup(backupId: string, signal?: AbortSignal): Promise<BackupDetail>;
   createBackup(): Promise<void>;
+  deleteBackup(backupId: string): Promise<void>;
   pruneSessions(): Promise<void>;
 }

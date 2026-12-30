@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import type { Project, ProjectScope } from '@/entities/project/projectGateway';
 
@@ -14,6 +14,7 @@ import { UnconfirmedEmail } from '@/features/account/UnconfirmedEmail';
 import { InboxBell } from '@/features/notifications/InboxBell';
 import { MoveProjectModal } from '@/features/projects/MoveProjectModal';
 import { ProjectModal } from '@/features/projects/ProjectModal';
+import { NamespaceRail } from '@/pages/universe/NamespaceRail';
 import { UniverseCanvas } from '@/pages/universe/UniverseCanvas';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { projectRoute } from '@/shared/lib/projectRoute';
@@ -28,11 +29,13 @@ function UniversePage() {
   const namespaces = useQuery(namespacesQuery(namespaceGateway));
   const user = useSessionStore((state) => state.user);
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [page, setPage] = useState(1);
   const [scope, setScope] = useState<ProjectScope>('mine');
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const [moving, setMoving] = useState<Project | null>(null);
+  const selectedNamespaceId = params.get('namespace');
   const projects = useQuery({
     queryKey: queryKeys.projects.list(scope, page),
     queryFn: ({ signal }) => gateway.list(page, scope, signal),
@@ -41,6 +44,20 @@ function UniversePage() {
   const totalPages = projects.data?.meta.totalPages ?? 1;
   const isAdmin = user?.systemRole === 'admin';
   const canCreate = user?.systemRole !== 'guest';
+
+  const allProjects = projects.data?.items ?? [];
+  const namespaceCounts = new Map<string, number>();
+  for (const project of allProjects) {
+    namespaceCounts.set(project.namespaceId, (namespaceCounts.get(project.namespaceId) ?? 0) + 1);
+  }
+  const visibleProjects =
+    selectedNamespaceId === null
+      ? allProjects
+      : allProjects.filter((project) => project.namespaceId === selectedNamespaceId);
+
+  const selectNamespace = (namespaceId: string | null) => {
+    setParams(namespaceId === null ? {} : { namespace: namespaceId }, { replace: true });
+  };
 
   const choose = (next: ProjectScope) => {
     setScope(next);
@@ -56,11 +73,18 @@ function UniversePage() {
       <main>
         <UniverseCanvas
           // A different list starts fitted to the screen again.
-          key={`${scope}:${page}`}
-          projects={projects.data?.items ?? []}
+          key={`${scope}:${page}:${selectedNamespaceId ?? 'all'}`}
+          projects={visibleProjects}
           namespaces={namespaces.data ?? []}
           onEdit={setEditing}
           onMove={setMoving}
+        />
+        <NamespaceRail
+          namespaces={namespaces.data ?? []}
+          counts={namespaceCounts}
+          totalProjects={allProjects.length}
+          selectedId={selectedNamespaceId}
+          onSelect={selectNamespace}
         />
         <div className="universe-notices">
           <UnconfirmedEmail />
@@ -68,12 +92,25 @@ function UniversePage() {
           <ErrorText errors={[projects.error]} />
         </div>
         {projects.isPending ? <p className="empty universe-empty">Loading projects…</p> : null}
-        {projects.data?.items.length === 0 ? (
-          <p className="empty universe-empty">
-            {canCreate
-              ? 'No projects yet. Create one with the button below.'
-              : 'No projects yet. Ask a project owner to give you access.'}
-          </p>
+        {projects.data !== undefined && visibleProjects.length === 0 ? (
+          <div className="empty universe-empty">
+            <p>
+              {selectedNamespaceId !== null
+                ? 'No projects in this namespace on this page.'
+                : canCreate
+                  ? 'No projects yet. Create one with the button below.'
+                  : 'No projects yet. Ask a project owner to give you access.'}
+            </p>
+            {selectedNamespaceId !== null ? (
+              <button
+                type="button"
+                className="link-button mt-2"
+                onClick={() => selectNamespace(null)}
+              >
+                Show all namespaces
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </main>
       <nav className="floating dock" aria-label="Main">

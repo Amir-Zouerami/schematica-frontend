@@ -4,4 +4,5 @@ export const routePaths = {
   authCallback: '/auth/callback',
   verifyEmail: '/verify-email',
   project: '/projects/:projectId',
+  admin: '/admin',
 } as const;

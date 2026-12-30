@@ -4,6 +4,7 @@ import type {
   AdminGateway,
   AuditEvent,
   Backup,
+  BackupDetail,
   IntegrityReport,
   SignUpSettings,
 } from '@/entities/administration/adminGateway';
@@ -37,6 +38,11 @@ const backupSchema: z.ZodType<Backup> = z.object({
   id: z.string(),
   createdAt: z.string(),
   sizeBytes: z.number(),
+});
+
+const backupDetailSchema: z.ZodType<BackupDetail> = z.object({
+  summary: backupSchema,
+  snapshot: z.record(z.string(), z.unknown()),
 });
 
 const signUpSettingsSchema: z.ZodType<SignUpSettings> = z.object({
@@ -97,8 +103,19 @@ export function createHttpAdminGateway(http: HttpClient): AdminGateway {
           signal,
         })
       ).data.backups,
+    readBackup: async (backupId, signal) =>
+      (
+        await http.read(`/admin/state/backups/${encodeURIComponent(backupId)}`, backupDetailSchema, {
+          signal,
+        })
+      ).data,
     createBackup: async () => {
       await http.send('/admin/state/backups', { method: 'POST' });
+    },
+    deleteBackup: async (backupId) => {
+      await http.send(`/admin/state/backups/${encodeURIComponent(backupId)}`, {
+        method: 'DELETE',
+      });
     },
     pruneSessions: async () => {
       await http.send('/admin/maintenance/prune-sessions', { method: 'POST' });

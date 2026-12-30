@@ -10,6 +10,7 @@ const AuthCallbackPage = lazy(() => import('@/pages/login/AuthCallbackPage'));
 const UniversePage = lazy(() => import('@/pages/universe/UniversePage'));
 const WorkspacePage = lazy(() => import('@/pages/workspace/WorkspacePage'));
 const VerifyEmailPage = lazy(() => import('@/pages/login/VerifyEmailPage'));
+const AdminPage = lazy(() => import('@/pages/admin/AdminPage'));
 
 const page = (element: ReactNode) => (
   <Suspense fallback={<p className="empty pt-40">Loading…</p>}>{element}</Suspense>
@@ -23,6 +24,7 @@ const screens: RouteObject[] = [
     element: <RequireAuth />,
     children: [
       { path: routePaths.universe, element: page(<UniversePage />) },
+      { path: routePaths.admin, element: page(<AdminPage />) },
       { path: routePaths.project, element: page(<WorkspacePage />) },
       // Addresses of earlier screens still lead to the project.
       { path: `${routePaths.project}/*`, element: <Navigate to=".." relative="path" replace /> },

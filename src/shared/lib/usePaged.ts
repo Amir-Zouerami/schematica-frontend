@@ -20,6 +20,7 @@ export function usePaged<TItem>(items: readonly TItem[], textOf: (item: TItem) =
     page: current,
     setPage,
     totalPages,
+    totalItems: found.length,
     items: found.slice((current - 1) * pageSize, current * pageSize),
   };
 }

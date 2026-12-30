@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Team } from '@/entities/people/peopleGateway';
 
 import { useGateways } from '@/entities/gateways/gateways';
+import { Avatar } from '@/entities/people/Avatar';
 import { teamsQuery } from '@/entities/people/queries';
 import { adminUsersQuery } from '@/features/admin/queries';
 import { TeamForm } from '@/features/admin/TeamForm';
@@ -46,11 +48,8 @@ export function TeamsPanel() {
       await refresh();
     },
   });
-  const namesOf = (team: Team) =>
-    (users.data ?? [])
-      .filter((user) => team.memberIds.includes(user.id))
-      .map((user) => user.displayName)
-      .join('، ');
+  const membersOf = (team: Team) =>
+    (users.data ?? []).filter((user) => team.memberIds.includes(user.id));
 
   const edit = (team: Team | 'new') => {
     save.reset();
@@ -58,8 +57,40 @@ export function TeamsPanel() {
   };
 
   return (
-    <div className="stack">
-      <div className="row-wrap">
+    <>
+      <div className="admin-page-head">
+        <div>
+          <h1>Teams</h1>
+          <p>Group people together so projects and namespaces can grant access once.</p>
+        </div>
+        <button type="button" className="button button-main" onClick={() => edit('new')}>
+          <Plus className="size-4" />
+          Create team
+        </button>
+      </div>
+
+      {editing === null ? null : (
+        <div className="admin-card admin-form-card">
+          <TeamForm
+            key={editing === 'new' ? 'new' : editing.id}
+            team={editing === 'new' ? null : editing}
+            users={users.data ?? []}
+            pending={save.isPending}
+            onSave={(input) => save.mutate(input)}
+            onCancel={() => setEditing(null)}
+          />
+        </div>
+      )}
+
+      {isStaleWrite(save.error) ? (
+        <p className="error-text" role="alert">
+          Someone else changed this team. Their version is shown now; make your change again.
+        </p>
+      ) : (
+        <ErrorText errors={[teams.error, users.error, save.error]} />
+      )}
+
+      <div className="mb-4 flex items-center gap-3">
         <input
           className="control control-small w-64"
           aria-label="Search teams"
@@ -68,57 +99,66 @@ export function TeamsPanel() {
           value={list.search}
           onChange={(event) => list.setSearch(event.target.value)}
         />
-        <button
-          type="button"
-          className="button button-small button-main push-end"
-          onClick={() => edit('new')}
-        >
-          Create team
-        </button>
       </div>
-      {editing === null ? null : (
-        <TeamForm
-          key={editing === 'new' ? 'new' : editing.id}
-          team={editing === 'new' ? null : editing}
-          users={users.data ?? []}
-          pending={save.isPending}
-          onSave={(input) => save.mutate(input)}
-          onCancel={() => setEditing(null)}
-        />
-      )}
-      {isStaleWrite(save.error) ? (
-        <p className="error-text" role="alert">
-          Someone else changed this team. Their version is shown now; make your change again.
-        </p>
-      ) : (
-        <ErrorText errors={[teams.error, users.error, save.error]} />
-      )}
-      {list.items.map((team) => (
-        <div key={team.id} className="member">
-          <span className="member-name">
-            <bdi className="font-semibold">{team.name}</bdi>
-            <span className="hint-text block">
-              {team.memberIds.length} member{team.memberIds.length === 1 ? '' : 's'} ·{' '}
-              <bdi>{namesOf(team)}</bdi>
-            </span>
-          </span>
-          <button type="button" className="link-button" onClick={() => edit(team)}>
-            Edit
-          </button>
-          <button
-            type="button"
-            className="link-button !text-[var(--danger)]"
-            onClick={() => {
-              remove.reset();
-              setDeleting(team);
-            }}
-          >
-            Delete
-          </button>
-        </div>
-      ))}
+
+      <div className="admin-entity-grid">
+        {list.items.map((team) => {
+          const members = membersOf(team);
+          const shown = members.slice(0, 4);
+          const overflow = members.length - shown.length;
+          return (
+            <div key={team.id} className="admin-card admin-entity-card">
+              <div className="admin-entity-top">
+                <div className="admin-entity-icon">
+                  <Users />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="admin-entity-title">
+                    <bdi>{team.name}</bdi>
+                  </h3>
+                  <p className="admin-entity-desc">
+                    {team.memberIds.length} member{team.memberIds.length === 1 ? '' : 's'}
+                  </p>
+                </div>
+              </div>
+              <div className="admin-entity-foot">
+                <div className="admin-avatar-stack">
+                  {shown.map((member) => (
+                    <span key={member.id} title={member.displayName}>
+                      <Avatar userId={member.id} name={member.displayName} />
+                    </span>
+                  ))}
+                  {overflow > 0 ? <span className="admin-avatar-more">+{overflow}</span> : null}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" className="link-button" onClick={() => edit(team)}>
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="link-button !text-[var(--danger)]"
+                    onClick={() => {
+                      remove.reset();
+                      setDeleting(team);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {teams.isSuccess && list.items.length === 0 ? <p className="empty">No teams found.</p> : null}
-      <Pager page={list.page} totalPages={list.totalPages} onPage={list.setPage} />
+
+      {list.totalPages > 1 ? (
+        <div className="mt-4">
+          <Pager page={list.page} totalPages={list.totalPages} onPage={list.setPage} />
+        </div>
+      ) : null}
+
       {deleting === null ? null : (
         <ConfirmModal
           title="Delete team?"
@@ -131,6 +171,6 @@ export function TeamsPanel() {
           Members lose the access <bdi>{deleting.name}</bdi> gave them. Their accounts stay.
         </ConfirmModal>
       )}
-    </div>
+    </>
   );
 }
